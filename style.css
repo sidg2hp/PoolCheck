@@ -13,6 +13,14 @@ body { width: min(940px,90%); margin: auto }
 header, footer { padding: 1.3rem 0; color: var(--muted); font-size: .88rem }
 header, strong, article h2 { display: flex; align-items: center; justify-content: space-between }
 header { border-bottom: 1px solid var(--line) }
+header a { color: var(--purple); font-weight: 600; text-align: right; margin-left: .8rem }
+.entry { max-width: 760px; margin: auto }
+.entry section { padding: clamp(1rem, 4vw, 2rem); margin: 1.3rem 0; border-radius: 16px; background: white }
+.entry h1 { font-size: clamp(2rem, 5vw, 3rem) }
+.entry label { display: block; font-weight: 600 }
+.entry select, .entry input { display: block; width: 100%; min-width: 0; font: inherit; font-size: 1rem; font-weight: 400; margin: .45rem 0; padding: .7rem; border: 1px solid #82779e; border-radius: 7px; background: white; color: var(--ink) }
+.entry p { color: var(--muted) }
+.entry [role="status"]:not(:empty) { padding: .75rem 1rem; border-left: 4px solid var(--purple); background: var(--page); color: var(--ink); margin-top: 1rem }
 strong { font-size: 1.38rem; letter-spacing: -.05em; color: var(--ink); gap: .5rem }
 svg { width: 1.55rem; color: var(--purple) }
 h1 { font-size: clamp(2.15rem,5vw,3.65rem); line-height: 1.07; letter-spacing: -.055em; margin: 1em 0 .22em }

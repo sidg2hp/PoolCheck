@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>PoolCheck · Payout readiness</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="entry.js"></script>
+</head>
+<body class="entry">
+<header>
+  <strong>PoolCheck</strong>
+  <a href="index.html">Sample walkthrough</a>
+</header>
+<main>
+  <h1>Check your payout route</h1>
+  <p>Only direct mainnet XTM from LuckyPool RandomX to Tari Universe desktop is supported.</p>
+  <noscript>Enable JavaScript to check your payout route offline.</noscript>
+  <section>
+    <label for="route">Which route did the payment take?</label>
+    <select id="route" autocomplete="off">
+      <option value="">Choose a route</option>
+      <option value="direct">Direct XTM as described above</option>
+      <option value="exchange">Exchange deposit</option>
+      <option value="converted">Converted payout</option>
+      <option value="ootle">Ootle TARI (L2)</option>
+      <option value="other">Other route or unsure</option>
+    </select>
+    <p id="guidance" role="status"></p>
+  </section>
+</main>
+<footer>Independent project · No wallet connection or data upload</footer>
+</body>
+</html>
