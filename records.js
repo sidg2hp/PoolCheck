@@ -50,7 +50,7 @@ function recordEditor(container, kind) {
     fields[key] = { input, error, parse, clearError };
   }
 
-  validate.addEventListener('click', () => {
+  function validateRecord() {
     invalidate();
     const values = {};
     let firstInvalid;
@@ -73,11 +73,14 @@ function recordEditor(container, kind) {
     record = Object.freeze({ microXtm: values.amount, utcMs: PoolCheck.parseTime(timestamp) });
     const utc = new Date(record.utcMs).toISOString().slice(0, 16).replace('T', ' ');
     status.textContent = 'Valid ' + kind + ' format · ' + utc + ' UTC';
-  });
+    return record;
+  }
+  validate.addEventListener('click', validateRecord);
 
   container.append(grid, validate, status);
   return {
     get value() { return record; },
+    validate: validateRecord,
     clear() {
       invalidate();
       for (const field of Object.values(fields)) {

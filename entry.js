@@ -15,6 +15,48 @@ const pool = recordEditor(document.querySelector('#pool'), 'payment');
 const direction = document.querySelector('#direction');
 const receiptPanel = document.querySelector('#receipt');
 const receipt = recordEditor(receiptPanel, 'receipt');
+const review = document.querySelector('#review');
+const repeat = document.querySelector('#repeat');
+const comparison = document.querySelector('#comparison');
+
+function invalidateComparison() {
+  comparison.replaceChildren();
+  repeat.value = '';
+}
+
+for (const editor of [document.querySelector('#pool'), receiptPanel]) {
+  editor.addEventListener('input', invalidateComparison);
+}
+repeat.addEventListener('change', () => comparison.replaceChildren());
+
+function showResult(title, detail) {
+  const heading = document.createElement('h2');
+  const description = document.createElement('p');
+  heading.textContent = title;
+  description.textContent = detail;
+  comparison.replaceChildren(heading, description);
+}
+
+document.querySelector('#compare').addEventListener('click', () => {
+  comparison.replaceChildren();
+  if (!ready() || direction.value !== 'incoming') return;
+  const payment = pool.validate();
+  if (!payment) return;
+  const incoming = receipt.validate();
+  if (!incoming) return;
+  if (!['yes', 'no'].includes(repeat.value)) {
+    showResult('More information needed', 'Check both histories for other entries with the same amount.');
+    return;
+  }
+  const pair = PoolCheck.comparePair(payment, incoming);
+  if (!pair.candidate) {
+    showResult('No match in the entered receipt', 'Check the exact amounts and the 24-hour search window.');
+  } else if (repeat.value === 'yes') {
+    showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
+  } else {
+    showResult('Possible match', 'The amounts agree within the 24-hour search window.');
+  }
+});
 const reason = document.querySelector('#reason');
 const reasons = {
   pending: 'Wait until the incoming transfer is complete.',
@@ -23,8 +65,10 @@ const reasons = {
 };
 
 function updateReceipt() {
+  invalidateComparison();
   receipt.clear();
   receiptPanel.hidden = !ready() || direction.value !== 'incoming';
+  review.hidden = receiptPanel.hidden;
   reason.textContent = reasons[direction.value] || '';
 }
 direction.addEventListener('change', updateReceipt);

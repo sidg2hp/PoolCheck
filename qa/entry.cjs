@@ -75,6 +75,25 @@ async function exercise(page, width) {
   await enterReceipt();
   assert.match(await page.locator('#receipt [role=status]').innerText(), /2027-01-05 19:40 UTC/);
   assert.equal(await page.evaluate(() => receipt.value.microXtm), 15n);
+  const result = page.locator('#comparison');
+  const compare = async (repeat, expected) => {
+    await page.locator('#repeat').selectOption(repeat);
+    await page.locator('#compare').click();
+    assert.match(await result.innerText(), expected);
+  };
+  await compare('no', /No match/);
+  await fill('receipt', { amount: payout.amount, clock: '17:35', date: payout.date });
+  assert.equal(await result.textContent(), '');
+  assert.equal(await page.locator('#repeat').inputValue(), '');
+  await compare('', /More information/);
+  await compare('unknown', /More information/);
+  await compare('yes', /Ambiguous/);
+  await compare('no', /Possible match/);
+  await direction.selectOption('pending');
+  assert.equal(await result.textContent(), '');
+  assert.ok(await page.locator('#review').isHidden());
+  await enterReceipt();
+  await compare('no', /No match/);
   assert.equal(await page.locator('form').count(), 0);
   await page.locator('#receipt-clock').press('Enter');
   assert.equal(page.url(), pathToFileURL('entry.html').href);

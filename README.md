@@ -2,7 +2,9 @@
 
 Independent, offline tool for preparing a LuckyPool RandomX payout and a Tari Universe desktop receipt. Open **index.html** in an extracted copy of this repository. No server, account, internet connection or wallet required.
 
-The walkthrough uses fictional records. Choose **Enter records privately** to validate one paid mainnet XTM payment and one completed incoming L1 receipt. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). The two UTC previews validate format only. Matching comes in Phase 3.
+The walkthrough uses fictional records. Choose **Enter records privately** to compare one paid mainnet XTM payment and one completed incoming L1 receipt. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). Check both histories for other entries of the same amount before selecting **Compare records**.
+
+A possible match requires exact net equality within 24 hours on either side of the payout, including the endpoints. Repeated amounts can make the result ambiguous. The window cannot establish a payout deadline, sender or finality.
 
 The app holds records in page memory. Changing to an unsupported route, losing readiness, clearing, leaving or reloading discards them. No submission, account, analytics or wallet details are needed. Use synthetic values until the live field checks in the [field guide](guide.md) are complete.
 

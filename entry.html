@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>PoolCheck · Payout readiness</title>
+  <title>PoolCheck · Private XTM comparison</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
   <script defer src="records.js"></script>
@@ -16,7 +16,7 @@
   <a href="index.html">Sample walkthrough</a>
 </header>
 <main>
-  <h1>Prepare your payout details</h1>
+  <h1>Compare a payout privately</h1>
   <p>Only direct mainnet XTM from LuckyPool RandomX to Tari Universe desktop is supported.</p>
   <noscript>Enable JavaScript to check your payout route offline.</noscript>
   <section>
@@ -57,7 +57,18 @@
       <p id="reason" role="status"></p>
       <div id="receipt" hidden></div>
     </section>
-    <p>Only the format of each record is checked. This version cannot match receipts or verify payments.</p>
+    <section id="review" hidden aria-label="Compare records">
+      <label for="repeat">Within the search window, are there other pool payments or wallet receipts for this same net amount?</label>
+      <select id="repeat" autocomplete="off">
+        <option value="">Check both histories</option>
+        <option value="no">No other entries</option>
+        <option value="yes">Yes, repeated amount</option>
+        <option value="unknown">Unsure</option>
+      </select>
+      <button type="button" id="compare">Compare records</button>
+      <div id="comparison" role="status" aria-atomic="true"></div>
+      <p>These records alone cannot verify the sender or prove that a payment settled.</p>
+    </section>
     <button type="button" id="reset">Clear both records and start over</button>
   </div>
 </main>
