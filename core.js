@@ -31,7 +31,27 @@ const PoolCheck = (() => {
     return hours * 60 + minutes;
   }
 
-  return { parseAmount, parseDate, parseClock };
+  function parseOffset(text) {
+    if (text === 'Z') return 0;
+    // -00:00 can denote an unknown local offset. Require an explicit choice.
+    if (typeof text !== 'string' || !/^[+-](?:0\d|1[0-3]):[0-5]\d$|^[+-]14:00$/.test(text) || text === '-00:00') {
+      throw new RangeError('Use Z for UTC or a known offset from −14:00 to +14:00, such as +05:30.');
+    }
+    const [hours, minutes] = text.slice(1).split(':').map(Number);
+    return (text[0] === '-' ? -1 : 1) * (hours * 60 + minutes);
+  }
+
+  function parseTime(text) {
+    if (typeof text !== 'string' || text[10] !== 'T') {
+      throw new RangeError('Include a date, time and UTC offset.');
+    }
+    const day = parseDate(text.slice(0, 10));
+    const clock = parseClock(text.slice(11, 16));
+    const offset = parseOffset(text.slice(16));
+    return day + (clock - offset) * 60000;
+  }
+
+  return { parseAmount, parseDate, parseClock, parseOffset, parseTime };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoolCheck;
