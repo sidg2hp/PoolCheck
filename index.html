@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>PoolCheck · XTM payout walkthrough</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M0 10 20 0l20 10-20 10zm0 10 6-3 14 7 14-7 6 3-20 10zm0 10 6-3 14 7 14-7 6 3-20 10z"/></svg>PoolCheck</strong>
+  <span>Offline sample</span>
+</header>
+<main>
+  <h1>Where’s my XTM payout?</h1>
+  <p class="intro">Compare a pool payment with a wallet receipt. Both records are fictional.</p>
+  <section class="paper" aria-label="Sample records">
+    <div class="pair">
+      <article>
+        <h2>LuckyPool <small>RandomX</small></h2>
+        <p>Paid on 5 Jan 2027</p>
+        <b>12.345678 <small>XTM</small></b>
+        <p>12:00 UTC</p>
+      </article>
+      <article>
+        <h2>Tari Universe <small>Desktop</small></h2>
+        <p>Received on 5 Jan 2027</p>
+        <b>12.345678 <small>XTM</small></b>
+        <p>17:35 IST <span>12:05 UTC</span></p>
+      </article>
+    </div>
+    <div id="result" aria-live="polite" aria-atomic="true">
+      <h2>Possible match</h2>
+      <p>The amounts agree. India time is 5 hours 30 minutes ahead of UTC, so the receipt is five minutes later.</p>
+    </div>
+  </section>
+  <p class="note">A similar amount and time can’t confirm the sender or prove that a payment settled.</p>
+</main>
+<footer>Independent project · No wallet connection or data upload</footer>
+</body>
+</html>
