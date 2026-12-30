@@ -1,0 +1,7 @@
+*.csv
+!tests/fixtures/*.csv
+.env*
+private/
+node_modules/
+test-results/
+playwright-report/
