@@ -8,6 +8,26 @@ const row = (minutes, difference = 0n) => ({
   utcMs: payout.utcMs + minutes * 60000
 });
 
+test('scan one to ten receipts in source order and count equal amounts outside separately', () => {
+  const receipts = [row(20), row(-1441), row(1, 1n), row(2, -1n), row(-1),
+    row(0, 1n), row(1800), row(2000, 1n), row(10, 1n), row(12)];
+  assert.deepEqual(core.findCandidates(payout, receipts),
+    { kind: 'candidates', indexes: [0, 4, 9], outside: 2 });
+  assert.deepEqual(core.findCandidates(payout, [row(1441)]),
+    { kind: 'none', indexes: [], outside: 1 });
+  assert.deepEqual(core.findCandidates(payout, [row(0)]),
+    { kind: 'candidates', indexes: [0], outside: 0 });
+});
+
+test('invalid sizes and partial records never leak a partial match', () => {
+  const incomplete = { kind: 'incomplete', indexes: [], outside: 0 };
+  for (const list of [[], Array(11).fill(payout), null, [row(1), row(2000), null],
+    [row(1), , row(2)], [row(1), { ...row(2), microXtm: 0n }]]) {
+    assert.deepEqual(core.findCandidates(payout, list), incomplete);
+  }
+  assert.deepEqual(core.findCandidates(undefined, [row(1)]), incomplete);
+});
+
 test('search includes both 24-hour endpoints and tracks equal amounts just beyond', () => {
   for (const deltaMinutes of [-1441, -1440, 0, 1440, 1441]) {
     const candidate = Math.abs(deltaMinutes) <= 1440;

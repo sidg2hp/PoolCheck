@@ -75,7 +75,31 @@ const PoolCheck = (() => {
     return { candidate: equal && within, outside: equal && !within, deltaMinutes };
   }
 
-  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount, comparePair };
+  function emptyResult(kind) {
+    return { kind, indexes: [], outside: 0 };
+  }
+
+  function findCandidates(payout, receipts) {
+    if (!Array.isArray(receipts) || receipts.length < 1 || receipts.length > 10) {
+      return emptyResult('incomplete');
+    }
+    const indexes = [];
+    let outside = 0;
+    try {
+      for (const [index, receipt] of receipts.entries()) {
+        const pair = comparePair(payout, receipt);
+        if (pair.candidate) indexes.push(index);
+        if (pair.outside) outside++;
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      // A missing or invalid row could have been a second candidate.
+      return emptyResult('incomplete');
+    }
+    return { kind: indexes.length ? 'candidates' : 'none', indexes, outside };
+  }
+
+  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount, comparePair, findCandidates };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoolCheck;
