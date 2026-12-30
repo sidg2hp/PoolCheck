@@ -3,7 +3,7 @@ function recordEditor(container, kind) {
   const grid = document.createElement('div');
   grid.className = 'fields';
   const definitions = [
-    ['amount', 'Net amount (XTM)', '12.345678', PoolCheck.parseAmount],
+    ['amount', kind === 'payment' ? 'Net amount (XTM)' : 'Received amount (XTM)', '12.345678', PoolCheck.parseAmount],
     ['date', 'Date (YYYY-MM-DD)', '2027-01-05', PoolCheck.parseDate],
     ['clock', 'Time (24-hour)', '12:00', PoolCheck.parseClock],
     ['offset', 'UTC offset', 'Z or +05:30', PoolCheck.parseOffset]

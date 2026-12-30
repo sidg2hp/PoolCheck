@@ -12,6 +12,22 @@ const readiness = document.querySelector('#readiness');
 const next = document.querySelector('#next');
 const records = document.querySelector('#records');
 const pool = recordEditor(document.querySelector('#pool'), 'payment');
+const direction = document.querySelector('#direction');
+const receiptPanel = document.querySelector('#receipt');
+const receipt = recordEditor(receiptPanel, 'receipt');
+const reason = document.querySelector('#reason');
+const reasons = {
+  pending: 'Wait until the incoming transfer is complete.',
+  outgoing: 'Choose a received payment. This transfer left your wallet.',
+  unknown: 'Confirm that this is a completed incoming L1 XTM transfer.'
+};
+
+function updateReceipt() {
+  receipt.clear();
+  receiptPanel.hidden = !ready() || direction.value !== 'incoming';
+  reason.textContent = reasons[direction.value] || '';
+}
+direction.addEventListener('change', updateReceipt);
 const checks = [
   ['paid', 'Does the pool mark this payment as paid?', 'Wait for a paid record. Accrued rewards are still in the pool.'],
   ['synced', 'Is Tari Universe fully synced?', 'Wait for the wallet to finish syncing before using its history.'],
@@ -39,13 +55,32 @@ function updateReadiness() {
   const blocker = checks.find(({ field }) => field.value !== 'yes');
   next.textContent = ready() ? 'Ready for payment details.' : blocker?.help || '';
   records.hidden = !ready();
-  if (records.hidden) pool.clear();
+  if (records.hidden) {
+    pool.clear();
+    direction.value = '';
+    updateReceipt();
+  }
 }
 
 readiness.addEventListener('change', updateReadiness);
-route.addEventListener('change', () => {
+function updateRoute() {
   guidance.textContent = routes[route.value] || '';
   readiness.hidden = route.value !== 'direct';
   for (const { field } of checks) field.value = '';
   updateReadiness();
+}
+
+function clearSession() {
+  route.value = '';
+  updateRoute();
+}
+
+document.querySelector('#reset').addEventListener('click', () => {
+  clearSession();
+  route.focus();
 });
+route.addEventListener('change', updateRoute);
+window.addEventListener('pagehide', clearSession);
+window.addEventListener('pageshow', clearSession);
+clearSession();
+route.disabled = false;

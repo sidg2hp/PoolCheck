@@ -1,8 +1,10 @@
 # PoolCheck
 
-Independent, offline walkthrough of a LuckyPool RandomX payout and a Tari Universe desktop receipt. Open **index.html** in an extracted copy of this repository. No server, account, internet connection or wallet required.
+Independent, offline tool for preparing a LuckyPool RandomX payout and a Tari Universe desktop receipt. Open **index.html** in an extracted copy of this repository. No server, account, internet connection or wallet required.
 
-Only fictional records are shown. This version cannot check your own payments. See the [field guide](guide.md) for what to look for privately.
+The walkthrough uses fictional records. Choose **Enter records privately** to validate one paid mainnet XTM payment and one completed incoming L1 receipt. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). The two UTC previews validate format only. Matching comes in Phase 3.
+
+The app holds records in page memory. Changing to an unsupported route, losing readiness, clearing, leaving or reloading discards them. No submission, account, analytics or wallet details are needed. Use synthetic values until the live field checks in the [field guide](guide.md) are complete.
 
 Run `node --test` from this directory with Node 22 or newer. MIT licensed.
 
@@ -11,3 +13,5 @@ Run `node --test` from this directory with Node 22 or newer. MIT licensed.
 Follow the [trial protocol](pilot.md) with the sample records. Switch to two receipts, then use the checklist to distinguish earned rewards from dispatched payments. Keep real records out of this sample build.
 
 For the optional offline browser check, install `playwright-core` as a development tool, set `CHROME_PATH` to a local Chromium executable and run `node qa/walkthrough.cjs`. It checks keyboard interaction, both sample outcomes, all three guidance branches and horizontal overflow at 320 and 1100 pixels.
+
+Run `node qa/entry.cjs` in the same environment to exercise the readiness checks, record validation, clearing, history navigation and storage with synthetic records.

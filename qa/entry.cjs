@@ -2,7 +2,7 @@ const { chromium } = require('playwright-core');
 const { pathToFileURL } = require('node:url');
 const assert = require('node:assert/strict');
 
-async function exercise(page) {
+async function exercise(page, width) {
   const route = page.locator('#route');
   for (const [id, message] of Object.entries({
     exchange: /exchange deposit history/, converted: /converted asset/,
@@ -55,6 +55,56 @@ async function exercise(page) {
   assert.equal(await page.locator('#pool-date').inputValue(), '');
   await page.locator('#paid').selectOption('yes');
   await fill('pool', payout);
+  const direction = page.locator('#direction');
+  const incoming = { amount: '0.000015', date: '2027-01-06', clock: '01:10', offset: '+05:30' };
+  const enterReceipt = async () => {
+    await direction.selectOption('incoming');
+    await fill('receipt', incoming);
+  };
+  for (const [type, hint] of Object.entries({
+    pending: /Wait until/, outgoing: /left your wallet/, unknown: /Confirm that/
+  })) {
+    await enterReceipt();
+    await direction.selectOption(type);
+    assert.match(await page.locator('#reason').innerText(), hint);
+    assert.ok(await page.locator('#receipt').isHidden());
+    assert.equal(await page.locator('#receipt-amount').inputValue(), '');
+    assert.equal(await page.evaluate(() => receipt.value), null);
+    assert.equal(await page.locator('#pool-amount').inputValue(), payout.amount);
+  }
+  await enterReceipt();
+  assert.match(await page.locator('#receipt [role=status]').innerText(), /2027-01-05 19:40 UTC/);
+  assert.equal(await page.evaluate(() => receipt.value.microXtm), 15n);
+  assert.equal(await page.locator('form').count(), 0);
+  await page.locator('#receipt-clock').press('Enter');
+  assert.equal(page.url(), pathToFileURL('entry.html').href);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
+  if (process.env.PREVIEW) await page.screenshot({ path: process.env.PREVIEW + 'entry' + width + '.png', fullPage: true });
+
+  async function assertCleared() {
+    assert.equal(await page.locator('#route').inputValue(), '');
+    assert.ok(await page.locator('#records').isHidden());
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('input, select')].every(el => !el.value)));
+    assert.deepEqual(await page.evaluate(() => [pool.value, receipt.value]), [null, null]);
+    assert.equal(await page.locator('#records [role=status]').allTextContents().then(parts => parts.join('')), '');
+  }
+  async function restart() {
+    await route.selectOption('direct');
+    for (const id of Object.keys(answers)) await page.locator('#' + id).selectOption('yes');
+    await fill('pool', payout);
+    await enterReceipt();
+  }
+  await page.locator('#reset').click();
+  await assertCleared();
+  await restart();
+  await page.reload();
+  await assertCleared();
+  await restart();
+  await page.locator('header a').click();
+  await page.waitForURL('**/index.html');
+  await page.goBack();
+  await assertCleared();
 }
 
 (async () => {
@@ -65,12 +115,13 @@ async function exercise(page) {
       page.setDefaultTimeout(3000);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
+      page.on('console', msg => errors.push(msg.type() + ' logged to console'));
       page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(r.url()); });
       await page.goto(pathToFileURL('index.html').href);
       await page.locator('header a').click();
       await page.waitForURL('**/entry.html', { waitUntil: 'load' });
       assert.deepEqual(errors, []);
-      await exercise(page);
+      await exercise(page, width);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();

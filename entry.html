@@ -21,9 +21,9 @@
   <noscript>Enable JavaScript to check your payout route offline.</noscript>
   <section>
     <label for="route">Which route did the payment take?</label>
-    <select id="route" autocomplete="off">
+    <select id="route" autocomplete="off" disabled>
       <option value="">Choose a route</option>
-      <option value="direct">Direct XTM as described above</option>
+      <option value="direct">Direct XTM to desktop</option>
       <option value="exchange">Exchange deposit</option>
       <option value="converted">Converted payout</option>
       <option value="ootle">Ootle TARI (L2)</option>
@@ -42,6 +42,22 @@
       <p>Use the net amount and the offset in effect on the payment date. Enter Z for UTC.</p>
       <div id="pool"></div>
     </section>
+    <section aria-labelledby="wallet-label">
+      <h2 id="wallet-label">Wallet receipt</h2>
+      <p>Check the entry in your synced Tari Universe L1 history. Use the time zone shown for this receipt.</p>
+      <label for="direction">Transaction type</label>
+      <select id="direction" autocomplete="off">
+        <option value="">Choose a type</option>
+        <option value="incoming">Received · Complete</option>
+        <option value="pending">Pending</option>
+        <option value="outgoing">Outgoing</option>
+        <option value="unknown">Other or unclear</option>
+      </select>
+      <p id="reason" role="status"></p>
+      <div id="receipt" hidden></div>
+    </section>
+    <p>Only the format of each record is checked. This version cannot match receipts or verify payments.</p>
+    <button type="button" id="reset">Clear both records and start over</button>
   </div>
 </main>
 <footer>Independent project · No wallet connection or data upload</footer>
