@@ -60,7 +60,22 @@ const PoolCheck = (() => {
     return left === right;
   }
 
-  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount };
+  const minute = 60000;
+  const searchMinutes = 24 * 60;
+
+  function comparePair(payout, receipt) {
+    for (const time of [payout?.utcMs, receipt?.utcMs]) {
+      if (!Number.isSafeInteger(time) || time % minute !== 0 || !Number.isFinite(new Date(time).getTime())) {
+        throw new RangeError('Expected a UTC timestamp at minute precision.');
+      }
+    }
+    const deltaMinutes = receipt.utcMs / minute - payout.utcMs / minute;
+    const equal = sameNetAmount(payout.microXtm, receipt.microXtm);
+    const within = Math.abs(deltaMinutes) <= searchMinutes;
+    return { candidate: equal && within, outside: equal && !within, deltaMinutes };
+  }
+
+  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount, comparePair };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoolCheck;

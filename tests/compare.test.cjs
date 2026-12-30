@@ -2,6 +2,30 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const core = require('../core.js');
 
+const payout = { microXtm: 12345678n, utcMs: core.parseTime('2027-01-05T12:00Z') };
+const row = (minutes, difference = 0n) => ({
+  microXtm: payout.microXtm + difference,
+  utcMs: payout.utcMs + minutes * 60000
+});
+
+test('search includes both 24-hour endpoints and tracks equal amounts just beyond', () => {
+  for (const deltaMinutes of [-1441, -1440, 0, 1440, 1441]) {
+    const candidate = Math.abs(deltaMinutes) <= 1440;
+    assert.deepEqual(core.comparePair(payout, row(deltaMinutes)), {
+      candidate, outside: !candidate, deltaMinutes
+    });
+    assert.deepEqual(core.comparePair(payout, row(deltaMinutes, 1n)), {
+      candidate: false, outside: false, deltaMinutes
+    });
+  }
+});
+
+test('invalid times cannot be mistaken for out-of-window payments', () => {
+  for (const utcMs of [NaN, null, 1234, Infinity, '12:00']) {
+    assert.throws(() => core.comparePair(payout, { ...payout, utcMs }), RangeError);
+  }
+});
+
 test('net equality ignores trailing zeros but never rounds a micro-XTM', () => {
   const equal = (a, b) => core.sameNetAmount(core.parseAmount(a), core.parseAmount(b));
   assert.equal(equal('12.3', '12.300000'), true);
