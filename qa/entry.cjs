@@ -14,6 +14,26 @@ async function exercise(page) {
   }
   await route.selectOption('direct');
   assert.match(await page.locator('#guidance').innerText(), /Supported route/);
+  const answers = { paid: /paid record/, synced: /syncing/, precise: /fees and precision/ };
+  const status = page.locator('#next');
+  for (const id of Object.keys(answers)) await page.locator('#' + id).selectOption('yes');
+  for (const [id, help] of Object.entries(answers)) {
+    const field = page.locator('#' + id);
+    for (const state of ['no', 'unknown', '']) {
+      await field.selectOption(state);
+      assert.match(await status.innerText(), help);
+      assert.equal(await page.locator('input:visible').count(), 0);
+    }
+    await field.selectOption('yes');
+    assert.match(await status.innerText(), /Ready for payment/);
+  }
+  await route.selectOption('exchange');
+  assert.ok(await page.locator('#readiness').isHidden());
+  await route.selectOption('direct');
+  for (const id of Object.keys(answers)) {
+    assert.equal(await page.locator('#' + id).inputValue(), '');
+    await page.locator('#' + id).selectOption('yes');
+  }
 }
 
 (async () => {
