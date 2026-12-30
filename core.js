@@ -51,7 +51,16 @@ const PoolCheck = (() => {
     return day + (clock - offset) * 60000;
   }
 
-  return { parseAmount, parseDate, parseClock, parseOffset, parseTime };
+  function sameNetAmount(left, right) {
+    for (const amount of [left, right]) {
+      if (typeof amount !== 'bigint' || amount <= 0n || amount >= 10n ** 24n) {
+        throw new RangeError('Expected a positive amount in micro-XTM.');
+      }
+    }
+    return left === right;
+  }
+
+  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoolCheck;
