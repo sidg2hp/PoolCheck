@@ -82,6 +82,15 @@ async function exercise(page, width) {
     assert.match(await result.innerText(), expected);
   };
   await compare('no', /No match/);
+  assert.match(await result.innerText(), /amounts differ.*fees/);
+  await fill('receipt', { amount: payout.amount, date: '2027-01-06', clock: '17:31' });
+  await compare('no', /No match/);
+  assert.match(await result.innerText(), /amount agrees.*more than 24 hours.*UTC offsets/);
+  assert.doesNotMatch(await result.innerText(), /lost|missing funds|failed payment/i);
+  await fill('receipt', { date: '2027-01-04', clock: '17:29' });
+  await compare('no', /more than 24 hours/);
+  await fill('receipt', { clock: '17:30' });
+  await compare('no', /Possible match/);
   await fill('receipt', { amount: payout.amount, clock: '17:35', date: payout.date });
   assert.equal(await result.textContent(), '');
   assert.equal(await page.locator('#repeat').inputValue(), '');

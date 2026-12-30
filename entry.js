@@ -54,7 +54,10 @@ document.querySelector('#compare').addEventListener('click', () => {
   if (result.kind === 'incomplete') {
     showResult('More information needed', 'Check both histories for other entries with the same amount.');
   } else if (result.kind === 'none') {
-    showResult('No match in the entered receipt', 'Check the exact amounts and the 24-hour search window.');
+    const action = result.outside
+      ? 'The net amount agrees, but the receipt is more than 24 hours before or after the payout. Recheck the dates and UTC offsets.'
+      : 'The amounts differ. Check the net payout after fees and look for another completed receipt.';
+    showResult('No match in the entered receipt', action + ' This result covers only the entry you checked.');
   } else if (result.kind === 'ambiguous') {
     showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
   } else if (result.kind === 'possible') {
