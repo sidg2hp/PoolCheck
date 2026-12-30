@@ -61,7 +61,14 @@ document.querySelector('#compare').addEventListener('click', () => {
   } else if (result.kind === 'ambiguous') {
     showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
   } else if (result.kind === 'possible') {
-    showResult('Possible match', 'The amounts agree within the 24-hour search window.');
+    const { row, deltaMinutes, microXtm } = result.evidence;
+    const digits = microXtm.toString().padStart(7, '0');
+    const amount = digits.slice(0, -6) + '.' + digits.slice(-6);
+    const signed = deltaMinutes > 0 ? '+' + deltaMinutes : String(deltaMinutes);
+    const timing = deltaMinutes === 0 ? 'in the same minute as' :
+      deltaMinutes > 0 ? 'after' : 'before';
+    showResult('Possible match', 'Receipt ' + row + ' and the net payout both show ' +
+      amount + ' XTM. The receipt is ' + timing + ' the payout (' + signed + ' min).');
   }
 });
 const reason = document.querySelector('#reason');

@@ -108,7 +108,15 @@ const PoolCheck = (() => {
     const scan = findCandidates(input.payout, input.receipts);
     if (scan.kind !== 'candidates') return scan;
     const ambiguous = input.repeated || scan.indexes.length > 1;
-    return { ...scan, kind: ambiguous ? 'ambiguous' : 'possible' };
+    if (ambiguous) return { ...scan, kind: 'ambiguous' };
+
+    const index = scan.indexes[0];
+    const receipt = input.receipts[index];
+    const deltaMinutes = (receipt.utcMs - input.payout.utcMs) / minute;
+    return {
+      ...scan, kind: 'possible',
+      evidence: { row: index + 1, deltaMinutes, microXtm: receipt.microXtm }
+    };
   }
 
   return {

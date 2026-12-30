@@ -23,7 +23,7 @@ header a { color: var(--purple); font-weight: 600; text-align: right; margin-lef
 #reset { background: transparent; color: var(--purple); text-decoration: underline; margin: 0 0 .8rem; padding-left: 0 }
 #review > p { font-size: .93rem; margin-top: 1rem }
 #comparison h2 { font-size: 1.15rem }
-#comparison p { color: inherit }
+#comparison p { color: inherit; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
 .fields { display: grid; gap: .8rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) }
 .entry input { font-variant-numeric: tabular-nums }
 .entry input[aria-invalid="true"] { border-color: #a3243b }

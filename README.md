@@ -6,6 +6,10 @@ The walkthrough uses fictional records. Choose **Enter records privately** to co
 
 A possible match requires exact net equality within 24 hours on either side of the payout, including the endpoints. Repeated amounts can make the result ambiguous. The window cannot establish a payout deadline, sender or finality.
 
+Try a synthetic payout of 12.345678 XTM at 12:00 Z on 2027-01-05 and a receipt of the same amount at 17:35 +05:30 that day. Choose **No other entries** and compare. Receipt 1 should show +5 min. Changing the receipt to 17:25 gives −5 min. A negative difference means the displayed receipt time precedes the pool time. Check the offsets before interpreting it.
+
+The browser trial accepts one receipt. The underlying `PoolCheck.compare` accepts one to ten normalized receipts, keeps zero-based candidate indexes in input order and reports the number of exact amounts outside the window. Only a single unambiguous candidate gets a human-readable row number. Invalid rows suppress the whole result.
+
 The app holds records in page memory. Changing to an unsupported route, losing readiness, clearing, leaving or reloading discards them. No submission, account, analytics or wallet details are needed. Use synthetic values until the live field checks in the [field guide](guide.md) are complete.
 
 Run `node --test` from this directory with Node 22 or newer. MIT licensed.

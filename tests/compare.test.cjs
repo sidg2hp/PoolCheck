@@ -57,6 +57,20 @@ test('repeated payments and duplicate rows prevent a unique selection', () => {
   assert.equal(core.compare({ ...trial, receipts: [row(0), null] }).kind, 'incomplete');
 });
 
+test('only a single possible match exposes one-based row and signed UTC difference', () => {
+  for (const minutes of [-1440, -5, 0, 5, 1440]) {
+    const receipts = [row(0, 1n), row(1441), row(minutes)];
+    const result = core.compare({ ...trial, receipts });
+    assert.deepEqual(result, {
+      kind: 'possible', indexes: [2], outside: 1,
+      evidence: { row: 3, deltaMinutes: minutes, microXtm: 12345678n }
+    });
+  }
+  for (const receipts of [[row(0), row(1)], [row(1441)], [null]]) {
+    assert.equal(core.compare({ ...trial, receipts }).evidence, undefined);
+  }
+});
+
 test('search includes both 24-hour endpoints and tracks equal amounts just beyond', () => {
   for (const deltaMinutes of [-1441, -1440, 0, 1440, 1441]) {
     const candidate = Math.abs(deltaMinutes) <= 1440;
