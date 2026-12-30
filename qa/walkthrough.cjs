@@ -22,6 +22,14 @@ const assert = require('node:assert/strict');
       await page.locator('#toggle').press('Space');
       assert.equal(await text(), initial);
       assert.ok(await page.locator('#second').isHidden());
+      const branches = page.locator('details');
+      for (const [i, expected] of [/Wait for a payment record/, /wallet to sync/, /destination service/].entries()) {
+        const branch = branches.nth(i);
+        await branch.locator('summary').press('Enter');
+        assert.match(await branch.innerText(), expected);
+        assert.equal(await page.locator('details[open]').count(), 1);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
       assert.deepEqual(errors, []);
       if (process.env.PREVIEW) await page.screenshot({ path: process.env.PREVIEW + width + '.png', fullPage: true });
       await page.close();

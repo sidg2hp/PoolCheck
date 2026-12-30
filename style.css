@@ -32,6 +32,12 @@ article span { margin-left: .5em; color: var(--purple); font-weight: 600 }
 #result p { max-width: 68ch }
 .note { font-size: .9rem; margin: 1rem 0 2rem }
 footer { border-top: 1px solid var(--line) }
+.guide { margin-bottom: 2rem }
+.guide > p { color: var(--muted); margin-bottom: .8rem }
+details { border-top: 1px solid var(--line) }
+summary { padding: .8rem 0; cursor: pointer; color: var(--purple); font-weight: 600 }
+details p, ol { max-width: 70ch; margin: 0 0 1rem; padding-left: 1.5rem }
+li + li { margin-top: .5rem }
 #second { border-top: 1px dashed var(--line); margin-top: 1rem; padding-top: .6rem }
 #second b { margin-top: .3em }
 #result.ambiguous h2 { color: #ffd490 }

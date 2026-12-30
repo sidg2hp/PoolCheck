@@ -43,6 +43,26 @@
   </section>
   <button id="toggle" aria-controls="second" aria-expanded="false" hidden>Add a second sample receipt</button>
   <p class="note">A similar amount and time can’t confirm the sender or prove that a payment settled.</p>
+  <section class="guide" aria-labelledby="status">
+    <h2 id="status">What does your pool show?</h2>
+    <p>Choose the closest status for a direct LuckyPool RandomX payout in XTM.</p>
+    <details name="stage">
+      <summary>Accrued rewards or pending balance</summary>
+      <p>Wait for a payment record. A balance shows rewards earned so far. Check the pool’s payout settings before looking for a receipt.</p>
+    </details>
+    <details name="stage">
+      <summary>Payment marked paid</summary>
+      <ol>
+        <li>Confirm the exact net XTM sent, payment date and time zone. Stop if fees or rounding hide the amount.</li>
+        <li>Wait for the desktop wallet to sync. Find completed incoming transfers in L1 history.</li>
+        <li>Compare the amounts and convert both times to UTC. Check for repeated amounts before drawing a conclusion.</li>
+      </ol>
+    </details>
+    <details name="stage">
+      <summary>I’m unsure, or my payment went elsewhere</summary>
+      <p>Check your pool’s payment history and payout route first. For exchanges or converted payouts, use the destination service’s own history. Keep wallet details private.</p>
+    </details>
+  </section>
 </main>
 <footer>Independent project · No wallet connection or data upload</footer>
 </body>
