@@ -44,16 +44,20 @@ document.querySelector('#compare').addEventListener('click', () => {
   if (!payment) return;
   const incoming = receipt.validate();
   if (!incoming) return;
-  if (!['yes', 'no'].includes(repeat.value)) {
+  const result = PoolCheck.compare({
+    supported: route.value === 'direct' && direction.value === 'incoming',
+    ...Object.fromEntries(checks.map(({ field }) => [field.id, field.value === 'yes'])),
+    repeated: { yes: true, no: false }[repeat.value],
+    payout: payment,
+    receipts: [incoming]
+  });
+  if (result.kind === 'incomplete') {
     showResult('More information needed', 'Check both histories for other entries with the same amount.');
-    return;
-  }
-  const pair = PoolCheck.comparePair(payment, incoming);
-  if (!pair.candidate) {
+  } else if (result.kind === 'none') {
     showResult('No match in the entered receipt', 'Check the exact amounts and the 24-hour search window.');
-  } else if (repeat.value === 'yes') {
+  } else if (result.kind === 'ambiguous') {
     showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
-  } else {
+  } else if (result.kind === 'possible') {
     showResult('Possible match', 'The amounts agree within the 24-hour search window.');
   }
 });

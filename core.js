@@ -99,7 +99,22 @@ const PoolCheck = (() => {
     return { kind: indexes.length ? 'candidates' : 'none', indexes, outside };
   }
 
-  return { parseAmount, parseDate, parseClock, parseOffset, parseTime, sameNetAmount, comparePair, findCandidates };
+  function compare(input) {
+    if (input?.supported === false) return emptyResult('unsupported');
+    if (input?.supported !== true || input.paid !== true || input.synced !== true ||
+        input.precise !== true || typeof input.repeated !== 'boolean') {
+      return emptyResult('incomplete');
+    }
+    const scan = findCandidates(input.payout, input.receipts);
+    if (scan.kind !== 'candidates') return scan;
+    const ambiguous = input.repeated || scan.indexes.length > 1;
+    return { ...scan, kind: ambiguous ? 'ambiguous' : 'possible' };
+  }
+
+  return {
+    parseAmount, parseDate, parseClock, parseOffset, parseTime,
+    sameNetAmount, comparePair, findCandidates, compare
+  };
 })();
 
 if (typeof module !== 'undefined') module.exports = PoolCheck;

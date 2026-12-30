@@ -28,6 +28,35 @@ test('invalid sizes and partial records never leak a partial match', () => {
   assert.deepEqual(core.findCandidates(undefined, [row(1)]), incomplete);
 });
 
+const trial = {
+  supported: true, paid: true, synced: true, precise: true, repeated: false,
+  payout, receipts: [row(5)]
+};
+
+test('unsupported precedes incomplete and missing flags block all candidates', () => {
+  assert.deepEqual(core.compare({ supported: false }), { kind: 'unsupported', indexes: [], outside: 0 });
+  for (const key of ['supported', 'synced', 'paid', 'precise', 'repeated']) {
+    for (const flag of [undefined, null, 'yes', 1]) {
+      assert.deepEqual(core.compare({ ...trial, [key]: flag }),
+        { kind: 'incomplete', indexes: [], outside: 0 });
+    }
+  }
+  for (const key of ['synced', 'paid', 'precise']) {
+    assert.equal(core.compare({ ...trial, [key]: false }).kind, 'incomplete');
+  }
+});
+
+test('repeated payments and duplicate rows prevent a unique selection', () => {
+  assert.equal(core.compare(trial).kind, 'possible');
+  assert.equal(core.compare({ ...trial, repeated: true }).kind, 'ambiguous');
+  for (const receipts of [[row(1), row(1)], [row(100), row(1)]]) {
+    assert.deepEqual(core.compare({ ...trial, receipts }),
+      { kind: 'ambiguous', indexes: [0, 1], outside: 0 });
+  }
+  assert.equal(core.compare({ ...trial, repeated: true, receipts: [row(0, 1n)] }).kind, 'none');
+  assert.equal(core.compare({ ...trial, receipts: [row(0), null] }).kind, 'incomplete');
+});
+
 test('search includes both 24-hour endpoints and tracks equal amounts just beyond', () => {
   for (const deltaMinutes of [-1441, -1440, 0, 1440, 1441]) {
     const candidate = Math.abs(deltaMinutes) <= 1440;
