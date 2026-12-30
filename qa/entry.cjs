@@ -34,6 +34,27 @@ async function exercise(page) {
     assert.equal(await page.locator('#' + id).inputValue(), '');
     await page.locator('#' + id).selectOption('yes');
   }
+  const fill = async (prefix, values) => {
+    for (const [key, value] of Object.entries(values)) {
+      await page.locator('#' + prefix + '-' + key).fill(value);
+    }
+    await page.locator('#' + prefix + ' button').click();
+  };
+  const payout = { amount: '23.567891', date: '2027-01-05', clock: '12:00', offset: 'Z' };
+  await fill('pool', { amount: '0', date: '2027-02-29', clock: '25:00', offset: 'IST' });
+  assert.equal(await page.locator('[aria-invalid=true]').count(), 4);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'pool-amount');
+  await fill('pool', { ...payout, amount: '23.5678912' });
+  assert.equal(await page.locator('[aria-invalid=true]').count(), 1);
+  await fill('pool', { amount: payout.amount });
+  assert.match(await page.locator('#pool [role=status]').innerText(), /2027-01-05 12:00 UTC/);
+  assert.equal(await page.evaluate(() => pool.value.microXtm), 23567891n);
+  await page.locator('#pool-clock').fill('13:10');
+  assert.equal(await page.evaluate(() => pool.value), null);
+  await page.locator('#paid').selectOption('unknown');
+  assert.equal(await page.locator('#pool-date').inputValue(), '');
+  await page.locator('#paid').selectOption('yes');
+  await fill('pool', payout);
 }
 
 (async () => {
@@ -47,6 +68,8 @@ async function exercise(page) {
       page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(r.url()); });
       await page.goto(pathToFileURL('index.html').href);
       await page.locator('header a').click();
+      await page.waitForURL('**/entry.html', { waitUntil: 'load' });
+      assert.deepEqual(errors, []);
       await exercise(page);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);

@@ -1,0 +1,89 @@
+// Keep values in the active page only. No form submission or persisted draft.
+function recordEditor(container, kind) {
+  const grid = document.createElement('div');
+  grid.className = 'fields';
+  const definitions = [
+    ['amount', 'Net amount (XTM)', '12.345678', PoolCheck.parseAmount],
+    ['date', 'Date (YYYY-MM-DD)', '2027-01-05', PoolCheck.parseDate],
+    ['clock', 'Time (24-hour)', '12:00', PoolCheck.parseClock],
+    ['offset', 'UTC offset', 'Z or +05:30', PoolCheck.parseOffset]
+  ];
+  const fields = {};
+  let record = null;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const validate = document.createElement('button');
+  validate.type = 'button';
+  validate.textContent = 'Validate ' + kind;
+
+  function invalidate() {
+    record = null;
+    status.textContent = '';
+  }
+
+  for (const [key, title, hint, parse] of definitions) {
+    const group = document.createElement('div');
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const error = document.createElement('span');
+    input.id = container.id + '-' + key;
+    input.placeholder = hint;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('autocapitalize', 'off');
+    input.required = true;
+    label.htmlFor = input.id;
+    label.textContent = title;
+    error.id = input.id + '-error';
+    error.className = 'error';
+    input.setAttribute('aria-describedby', error.id);
+    function clearError() {
+      error.textContent = '';
+      input.removeAttribute('aria-invalid');
+    }
+    input.addEventListener('input', () => {
+      invalidate();
+      clearError();
+    });
+    group.append(label, input, error);
+    grid.append(group);
+    fields[key] = { input, error, parse, clearError };
+  }
+
+  validate.addEventListener('click', () => {
+    invalidate();
+    const values = {};
+    let firstInvalid;
+    for (const [key, field] of Object.entries(fields)) {
+      field.clearError();
+      try {
+        values[key] = field.parse(field.input.value);
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        field.error.textContent = error.message;
+        field.input.setAttribute('aria-invalid', 'true');
+        firstInvalid ??= field.input;
+      }
+    }
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+    const timestamp = fields.date.input.value + 'T' + fields.clock.input.value + fields.offset.input.value;
+    record = Object.freeze({ microXtm: values.amount, utcMs: PoolCheck.parseTime(timestamp) });
+    const utc = new Date(record.utcMs).toISOString().slice(0, 16).replace('T', ' ');
+    status.textContent = 'Valid ' + kind + ' format · ' + utc + ' UTC';
+  });
+
+  container.append(grid, validate, status);
+  return {
+    get value() { return record; },
+    clear() {
+      invalidate();
+      for (const field of Object.values(fields)) {
+        field.input.value = '';
+        field.clearError();
+      }
+    }
+  };
+}

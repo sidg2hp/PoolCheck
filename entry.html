@@ -6,6 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>PoolCheck · Payout readiness</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="records.js"></script>
   <script defer src="entry.js"></script>
 </head>
 <body class="entry">
@@ -14,7 +16,7 @@
   <a href="index.html">Sample walkthrough</a>
 </header>
 <main>
-  <h1>Check your payout route</h1>
+  <h1>Prepare your payout details</h1>
   <p>Only direct mainnet XTM from LuckyPool RandomX to Tari Universe desktop is supported.</p>
   <noscript>Enable JavaScript to check your payout route offline.</noscript>
   <section>
@@ -34,6 +36,13 @@
     <div id="questions"></div>
     <p id="next" role="status"></p>
   </section>
+  <div id="records" hidden>
+    <section aria-labelledby="pool-label">
+      <h2 id="pool-label">Pool payment</h2>
+      <p>Use the net amount and the offset in effect on the payment date. Enter Z for UTC.</p>
+      <div id="pool"></div>
+    </section>
+  </div>
 </main>
 <footer>Independent project · No wallet connection or data upload</footer>
 </body>

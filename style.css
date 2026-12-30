@@ -19,6 +19,11 @@ header a { color: var(--purple); font-weight: 600; text-align: right; margin-lef
 .entry h1 { font-size: clamp(2rem, 5vw, 3rem) }
 .entry label { display: block; font-weight: 600 }
 #questions label { margin-top: 1rem }
+.fields { display: grid; gap: .8rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) }
+.entry input { font-variant-numeric: tabular-nums }
+.entry input[aria-invalid="true"] { border-color: #a3243b }
+.error { color: #962137; font-size: .9rem; display: block }
+.entry button { margin-top: .8rem }
 .entry select, .entry input { display: block; width: 100%; min-width: 0; font: inherit; font-size: 1rem; font-weight: 400; margin: .45rem 0; padding: .7rem; border: 1px solid #82779e; border-radius: 7px; background: white; color: var(--ink) }
 .entry p { color: var(--muted) }
 .entry [role="status"]:not(:empty) { padding: .75rem 1rem; border-left: 4px solid var(--purple); background: var(--page); color: var(--ink); margin-top: 1rem }

@@ -10,6 +10,8 @@ const routes = {
 
 const readiness = document.querySelector('#readiness');
 const next = document.querySelector('#next');
+const records = document.querySelector('#records');
+const pool = recordEditor(document.querySelector('#pool'), 'payment');
 const checks = [
   ['paid', 'Does the pool mark this payment as paid?', 'Wait for a paid record. Accrued rewards are still in the pool.'],
   ['synced', 'Is Tari Universe fully synced?', 'Wait for the wallet to finish syncing before using its history.'],
@@ -36,6 +38,8 @@ function ready() {
 function updateReadiness() {
   const blocker = checks.find(({ field }) => field.value !== 'yes');
   next.textContent = ready() ? 'Ready for payment details.' : blocker?.help || '';
+  records.hidden = !ready();
+  if (records.hidden) pool.clear();
 }
 
 readiness.addEventListener('change', updateReadiness);
