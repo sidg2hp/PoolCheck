@@ -13,6 +13,7 @@ check(async page => {
   await page.waitForURL(site + 'index.html');
   await page.click('a[href="release.html"]');
   await page.waitForURL(site + 'release.html');
+  assert.match(await page.innerText('h1'), /v0\.3\.0/);
   assert.equal(await page.locator('[download]').getAttribute('href'), site + 'PoolCheck.zip');
   await page.click('a[href="entry.html"]');
   await page.waitForURL(site + 'entry.html');
@@ -20,7 +21,11 @@ check(async page => {
   page.on('request', request => requests.push(request.url()));
   await page.context().setOffline(true);
   await trial(page);
-  await page.click('#reset');
+  await page.fill('#pool-offset', '+14:00');
+  assert.match(await page.innerText('#pool [role=status]'), /Previous day in UTC/);
+  await page.click('#hide');
+  assert.ok(await page.isHidden('main'));
+  await page.click('#resume');
   assert.equal(await page.inputValue('#pool-amount'), '');
   assert.deepEqual(requests, []);
   console.log('Public demo, evidence, release and disconnected private comparison passed');

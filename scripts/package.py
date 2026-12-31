@@ -52,7 +52,7 @@ def build():
                         if not link.startswith("https://") and link not in FILES:
                             raise ValueError(f"Broken reference: {link}")
                 (output / name).write_bytes(data)
-        for suite in ("walkthrough", "workflow"):
+        for suite in ("walkthrough", "workflow", "pilot"):
             subprocess.run(["node", str(ROOT / "qa" / (suite + ".cjs"))], cwd=path, check=True)
     digest = sha256(target.read_bytes()).hexdigest()
     (output / "SHA256SUMS").write_bytes(f"{digest}  {target.name}\n".encode())
