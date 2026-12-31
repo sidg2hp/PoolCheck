@@ -78,6 +78,26 @@ li + li { margin-top: .5rem }
 button { margin-top: 1.1rem; padding: .7rem 1rem; font: inherit; font-weight: 600; border: none; background: var(--purple); color: white; border-radius: 9px; cursor: pointer }
 button:hover { background: var(--ink) }
 :focus-visible { outline: 3px solid var(--purple); outline-offset: 4px }
+body { overflow-wrap: anywhere }
+header, article h2 { flex-wrap: wrap; gap: .6rem }
+header a { margin: 0 }
+.fields > *, article { min-width: 0 }
+button { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+.entry .remove { position: static; padding: .5rem; margin-left: .4rem }
+.receipt-row { display: flex; flex-wrap: wrap; align-items: center }
+.receipt-row > :is(h3, .fields, [role=status]) { width: 100% }
+.entry .receipt-row [role=status]:empty { display: none }
+@media (max-width: 540px) {
+  .fields { grid-template-columns: minmax(0, 1fr) }
+  .entry section, #errors, .entry [role="status"]:not(:empty) { padding: .8rem }
+  .entry button { width: 100%; margin-left: 0 }
+  .entry select { white-space: normal; height: auto }
+  .entry label { min-width: 0 }
+  #count { display: block; margin: .5rem 0 }
+  .candidates li { display: flex; flex-wrap: wrap; align-items: center }
+  .entry .candidates button { width: auto; margin-right: .25rem }
+  header a { text-align: left }
+}
 @media(max-width: 680px) {
   .pair { grid-template-columns: 1fr }
   article + article { border: 0; border-top: 2px dashed var(--line) }
