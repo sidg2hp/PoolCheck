@@ -24,6 +24,7 @@
 body { width: min(940px,90%); margin: auto }
 header, footer { padding: 1.3rem 0; color: var(--muted); font-size: .88rem }
 header, strong, article h2 { display: flex; align-items: center; justify-content: space-between }
+#hide { margin: 0; padding: .55rem .8rem }
 header { border-bottom: 1px solid var(--line) }
 header a { color: var(--purple); font-weight: 600; text-align: right; margin-left: .8rem }
 .entry { max-width: 760px; margin: auto }

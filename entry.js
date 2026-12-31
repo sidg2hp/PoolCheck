@@ -259,6 +259,26 @@ document.querySelector('#reset').addEventListener('click', () => {
 route.addEventListener('change', updateRoute);
 document.querySelector('#demo').addEventListener('click', clearSession);
 const workspace = document.querySelector('main');
+const resume = document.querySelector('#resume');
+const hide = document.querySelector('#hide');
+function hideAndClear() {
+  if (workspace.hidden) return;
+  workspace.hidden = true;
+  clearSession();
+  hide.hidden = true;
+  resume.hidden = false;
+  resume.focus();
+}
+hide.addEventListener('click', hideAndClear);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.isComposing) hideAndClear();
+});
+resume.addEventListener('click', () => {
+  resume.hidden = true;
+  hide.hidden = false;
+  workspace.hidden = false;
+  route.focus();
+});
 let restoreTimer;
 window.addEventListener('pagehide', () => {
   clearTimeout(restoreTimer);
@@ -271,7 +291,7 @@ window.addEventListener('pageshow', () => {
   // History traversal can restore controls after pageshow, before the next task.
   restoreTimer = setTimeout(() => {
     clearSession();
-    workspace.hidden = false;
+    workspace.hidden = !resume.hidden;
   }, 0);
 });
 clearSession();
