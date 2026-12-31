@@ -138,7 +138,7 @@ button { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
 }
 
 @media screen {
-  header strong { font-size: 1.52rem; font-weight: 800; letter-spacing: -.065em }
+  header strong { font-size: 1.52rem; font-weight: 700; letter-spacing: -.045em }
   .entry header strong::before { content: ""; width: 1.4rem; height: 1.6rem; background: var(--purple); clip-path: polygon(50% 0,100% 25%,50% 52%,0 25%,0 40%,50% 67%,100% 40%,100% 55%,50% 82%,0 55%,0 70%,50% 100%,100% 70%,100% 25%) }
   .entry main > section, #records section, .tools { border: 1px solid var(--line); border-radius: 12px; background: white }
   .tools { padding: 1.5rem; display: grid; gap: .6rem; justify-items: start }
@@ -153,3 +153,45 @@ button { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
   button, .downloads a:first-child { border-radius: 8px }
   .entry dd { margin-top: .2rem }
 }
+
+header .local { margin-left: auto; font-weight: 500 }
+.local::before { content: ""; display: inline-block; width: .52rem; height: .52rem; border-radius: 50%; background: #12866e; margin-right: .5rem }
+.home header a { padding: .65rem 1rem; color: white; background: var(--purple); border-radius: 8px; text-decoration: none; margin-left: .8rem }
+.home header a:hover { background: var(--ink) }
+.hero { display: grid; grid-template-columns: 56% 44%; align-items: center; margin: 1.6rem 0 2rem; padding: 1rem 0 1rem 5%; background: #e8e4ff; border-radius: 22px; overflow: hidden }
+.mine { width: 100%; max-height: 290px }
+.hero h1 { margin: 0; font: 700 clamp(2.6rem,6.2vw,4.95rem)/1.04 "Segoe UI",system-ui,sans-serif; letter-spacing: -.045em }
+.intro { margin-top: 1.15rem; font-size: 1.08rem; max-width: 44ch; color: #403b60 }
+.home nav, .home nav div { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; justify-content: space-between }
+.home nav h2 { font-size: 1.4rem; letter-spacing: -.04em }
+.home nav div { gap: 0; padding: 4px; background: #e8e8f2; border-radius: 10px }
+.home nav a { font-size: .9rem; font-weight: 600; color: var(--muted); text-decoration: none; padding: .48rem .9rem; border-radius: 7px }
+.home nav a[aria-current=true] { color: #4724bd; background: white; box-shadow: 0 1px 4px #1d164323 }
+.home nav a:hover { text-decoration: underline }
+.paper { margin-top: 1rem; border: 1px solid var(--line); overflow: hidden; border-radius: 14px }
+.pair article { padding: 1.45rem 2rem }
+.pair article h2 { font-size: 1.16rem }
+.pair b { margin: .28em 0; font: 700 clamp(1.6rem,3.5vw,2.4rem)/1.2 "Segoe UI",system-ui,sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums }
+.pair b small { font-weight: 700; font-size: 1rem; color: var(--purple) }
+#result { display: flex; align-items: center; gap: .55rem 1.2rem; flex-wrap: wrap; background: #d7f6ea; color: #144b3d; padding: 1.1rem 2rem; border-radius: 0 }
+#result h2, #result.ambiguous h2 { color: inherit; font-size: 1.08rem }
+#result h2::before { content: "≈"; margin-right: .5rem; font-size: 1.25rem }
+#result.ambiguous, .paper:has(#sync:not([hidden])) #result { background: #fff0cb; color: #653806 }
+#result.ambiguous h2::before, .paper:has(#sync:not([hidden])) h2::before { content: "?" }
+#result p { margin: 0; font-size: .96rem }
+#toggle { background: transparent; color: var(--purple); margin: .95rem 0 0; padding: .3rem 0; text-decoration: underline; text-underline-offset: 3px }
+.guide { padding-top: 1.6rem; border-top: 1px solid var(--line) }
+@media(max-width: 760px) {
+  header .local { display: none }
+  .home header { padding: 1rem 0 }
+  .home header a { margin: 0; padding: .55rem .75rem; font-size: .82rem }
+  .home header strong { font-size: 1.18rem }
+  .hero { padding: 1.4rem; margin: .9rem 0 1.4rem; grid-template-columns: 1fr; position: relative }
+  .hero h1 { font-size: clamp(1.6rem,7.7vw,3.5rem) }
+  .mine { width: 35%; position: absolute; top: 6%; right: 0 }
+  .intro { font-size: .95rem; margin-top: 1.5rem }
+  .home nav div { width: 100%; justify-content: start }
+  .home nav a { font-size: .79rem; padding: .52rem .16rem; flex: 1; text-align: center }
+  .pair article, #result { padding: 1rem }
+}
+@media(max-width: 300px) { .mine { display: none } .hero { padding: .7rem } }

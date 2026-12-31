@@ -17,5 +17,29 @@ function setExample(expanded) {
   toggle.textContent = expanded ? 'Remove the second receipt' : original[2];
 }
 
-toggle.addEventListener('click', () => setExample(second.hidden));
-window.addEventListener('pageshow', () => setExample(false));
+function showScenario() {
+  const name = location.hash.slice(1) || 'sample';
+  const valid = !location.search && ['sample', 'duplicate', 'unsynced'].includes(name);
+  document.querySelector('#invalid').hidden = valid;
+  const selected = valid ? name : '';
+  const waiting = selected === 'unsynced';
+  document.querySelector('.paper').hidden = !valid;
+  document.querySelector('#sync').hidden = !waiting;
+  document.querySelector('#received').hidden = waiting;
+  toggle.hidden = waiting || !valid;
+  setExample(selected === 'duplicate');
+  if (waiting) {
+    heading.textContent = 'Wait for sync';
+    explanation.textContent = 'Check completed incoming transfers once the wallet finishes syncing.';
+  }
+  for (const link of document.querySelectorAll('nav a')) {
+    link.setAttribute('aria-current', String(link.hash === '#' + selected));
+  }
+}
+toggle.addEventListener('click', () => {
+  location.hash = second.hidden ? 'duplicate' : 'sample';
+  showScenario();
+});
+window.addEventListener('pageshow', showScenario);
+window.addEventListener('hashchange', showScenario);
+showScenario();

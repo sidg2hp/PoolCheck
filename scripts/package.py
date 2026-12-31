@@ -52,7 +52,7 @@ def build():
                 data = (path / name).read_bytes()
                 if name.endswith(".html"):
                     for link in re.findall(r'(?:href|src)="([^"]+)"', data.decode()):
-                        if not link.startswith("https://") and link not in FILES:
+                        if not link.startswith("https://") and link not in FILES and link not in ("#sample", "#duplicate", "#unsynced"):
                             raise ValueError(f"Broken reference: {link}")
                 (output / name).write_bytes(data)
         for suite in ("walkthrough", "workflow", "pilot"):

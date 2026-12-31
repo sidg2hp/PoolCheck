@@ -51,3 +51,9 @@ Ask which step is confusing and whether the wallet has synced. Ask for the categ
 ### Data-free handoff
 
 Give the next volunteer only the [sample](index.html). Ask them to add a second receipt. They should see Ambiguous, explain that either receipt could fit, decline to choose the nearest and remove the second receipt to return to Possible match. Stop if any step requires personal information.
+
+## One-minute judge tour
+
+1. Open [one receipt](index.html#sample). Compare the two displayed UTC times and explain the five-minute difference.
+2. Switch to [two receipts](index.html#duplicate). Both qualify. Leave the sender unresolved.
+3. Select [still syncing](index.html#unsynced). Wait for complete history before comparing. Try the private entry screen only with invented data.

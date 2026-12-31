@@ -30,7 +30,7 @@ try {
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-for (const suite of ['walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow', 'worksheet', 'return', 'reminder', 'feedback']) {
+for (const suite of ['tour', 'walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow', 'worksheet', 'return', 'reminder', 'feedback']) {
   run(process.execPath, ['qa/' + suite + '.cjs']);
 }
 run(process.execPath, ['qa/contrast.cjs']);
