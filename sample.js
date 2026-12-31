@@ -17,11 +17,11 @@ function setExample(expanded) {
   toggle.textContent = expanded ? 'Remove the second receipt' : original[2];
 }
 
-function showScenario() {
+function showScenario(override) {
   const name = location.hash.slice(1) || 'sample';
   const valid = !location.search && ['sample', 'duplicate', 'unsynced'].includes(name);
   document.querySelector('#invalid').hidden = valid;
-  const selected = valid ? name : '';
+  const selected = valid ? (typeof override === 'string' ? override : name) : '';
   const waiting = selected === 'unsynced';
   document.querySelector('.paper').hidden = !valid;
   document.querySelector('#sync').hidden = !waiting;
@@ -37,9 +37,11 @@ function showScenario() {
   }
 }
 toggle.addEventListener('click', () => {
-  location.hash = second.hidden ? 'duplicate' : 'sample';
-  showScenario();
+  showScenario(second.hidden ? 'duplicate' : 'sample');
 });
+for (const link of document.querySelectorAll('nav a')) {
+  link.addEventListener('click', () => showScenario(link.hash.slice(1)));
+}
 window.addEventListener('pageshow', showScenario);
 window.addEventListener('hashchange', showScenario);
 showScenario();

@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 import subprocess
-import re
+from audit import audit
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
@@ -47,13 +47,10 @@ def build():
         with zipfile.ZipFile(target) as bundle:
             if tuple(bundle.namelist()) != FILES or bundle.testzip():
                 raise ValueError("Package manifest or integrity failure")
+            audit({name: bundle.read(name).decode() for name in FILES})
             bundle.extractall(path)
             for name in FILES:
                 data = (path / name).read_bytes()
-                if name.endswith(".html"):
-                    for link in re.findall(r'(?:href|src)="([^"]+)"', data.decode()):
-                        if not link.startswith("https://") and link not in FILES and link not in ("#sample", "#duplicate", "#unsynced"):
-                            raise ValueError(f"Broken reference: {link}")
                 (output / name).write_bytes(data)
         for suite in ("walkthrough", "workflow", "pilot"):
             subprocess.run(["node", str(ROOT / "qa" / (suite + ".cjs"))], cwd=path, check=True)
