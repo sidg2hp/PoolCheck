@@ -1,0 +1,20 @@
+const { check, trial } = require('./browser.cjs');
+const assert = require('node:assert/strict');
+check(async page => {
+  const marker = '918234.652107';
+  await trial(page, marker);
+  await page.evaluate(() => { window.print = () => { window.printRequested = true; }; });
+  await page.click('#print');
+  assert.ok(await page.evaluate(() => window.printRequested));
+  await page.emulateMedia({ media: 'print' });
+  const sheet = await page.innerText('body');
+  assert.match(sheet, /PoolCheck payout checklist/);
+  assert.ok(!sheet.includes(marker));
+  assert.equal(await page.locator('input:visible, select:visible, #comparison:visible').count(), 0);
+  const pdf = await page.pdf({ format: 'A4', path: process.env.PREVIEW && process.env.PREVIEW + 'sheet.pdf' });
+  assert.ok(pdf.length > 1000);
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(await page.inputValue('#pool-amount'), marker);
+  assert.ok(await page.isHidden('#worksheet'));
+  console.log('Blank worksheet from populated session passed');
+}).catch(e => { console.error(e); process.exitCode = 1; });

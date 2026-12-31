@@ -29,7 +29,7 @@ try {
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
-for (const suite of ['walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow']) {
+for (const suite of ['walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow', 'worksheet']) {
   run(process.execPath, ['qa/' + suite + '.cjs']);
 }
 run(process.platform === 'win32' ? 'python' : 'python3', ['scripts/package.py']);

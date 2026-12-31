@@ -1,4 +1,16 @@
 * { box-sizing: border-box }
+#worksheet { display: none }
+.tools { margin-bottom: 1.5rem }
+.tools p { font-size: .92rem }
+@media print {
+  body.entry:has(#worksheet) { width: 100%; max-width: none; color: black; font: 11pt/1.35 sans-serif }
+  body.entry:has(#worksheet) > :not(#worksheet) { display: none !important }
+  body.entry #worksheet { display: block; padding: 0 }
+  #worksheet h1 { font-size: 22pt; margin: 0 0 8pt }
+  #worksheet h2 { font-size: 15pt; margin-top: 16pt }
+  #worksheet ul { list-style: square; padding-left: 1.4em }
+  #worksheet p { margin: 10pt 0; color: black }
+}
 :root {
   --ink: #20183e;
   --purple: #5634b6;

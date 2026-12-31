@@ -258,3 +258,4 @@ window.addEventListener('pagehide', clearSession);
 window.addEventListener('pageshow', clearSession);
 clearSession();
 route.disabled = false;
+document.querySelector('#print').addEventListener('click', () => window.print());
