@@ -116,6 +116,25 @@ async function run(page) {
   assert.equal(await el('.candidate, .flag, .candidates').count(), 0);
   assert.match(await compare('yes'), /only one possibility/);
   assert.equal(await el('.candidate').count(), 1);
+  await el('#demo').click();
+  await page.waitForURL('**/index.html');
+  assert.equal(await el('input').count(), 0);
+  await el('#toggle').click();
+  assert.match(await el('#result').innerText(), /Ambiguous/);
+  await el('header a').click();
+  await page.waitForURL('**/entry.html');
+  assert.equal(await el('#route').inputValue(), '');
+  assert.equal(await rows.count(), 1);
+  await start();
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('input')].every(i => i.value === '')));
+  assert.equal(await compare(), '');
+  assert.equal(await el('#errors a').count(), 8);
+  await page.goBack();
+  assert.ok(await el('#second').isHidden());
+  await page.goForward();
+  assert.equal(await el('#route').inputValue(), '');
+  assert.equal(await el('#errors a').count(), 0);
+  assert.equal(await result.textContent(), '');
 }
 
 (async () => {

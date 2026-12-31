@@ -215,6 +215,7 @@ document.querySelector('#reset').addEventListener('click', () => {
   route.focus();
 });
 route.addEventListener('change', updateRoute);
+document.querySelector('#demo').addEventListener('click', clearSession);
 window.addEventListener('pagehide', clearSession);
 window.addEventListener('pageshow', clearSession);
 clearSession();
