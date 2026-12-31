@@ -1,6 +1,6 @@
 # Release and rollback
 
-Run npm ci --ignore-scripts and npm run verify with Node 24, Python 3 and CHROME_PATH pointing to Chrome. The public payload is dist only. Review all changes and the evidence date before tagging.
+Follow the browser installation and verification steps in README.md. The public payload is dist only. Review all changes and the evidence date before tagging.
 
 1. Push main and verify the successful check on the exact revision. Create the corresponding annotated version tag on that SHA and push it.
 2. Run the PoolCheck release workflow on main with that tag as input. The workflow verifies the tag, reruns checks and deploys only the tested dist artifact. Check the published commit against the tag.

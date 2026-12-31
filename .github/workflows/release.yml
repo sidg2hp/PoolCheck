@@ -32,6 +32,7 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA"
       - run: npm ci --ignore-scripts
+      - run: node node_modules/playwright-core/cli.js install --with-deps firefox webkit
       - name: Test the app, privacy boundaries and offline package
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
