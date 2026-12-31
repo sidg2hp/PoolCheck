@@ -67,6 +67,8 @@ article span { margin-left: .5em; color: var(--purple); font-weight: 600 }
 .note { font-size: .9rem; margin: 1rem 0 2rem }
 footer { border-top: 1px solid var(--line) }
 dt { font-weight: 650 }
+.entry .downloads { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1rem 0 }
+.downloads a:first-child { background: var(--purple); color: white; padding: .7rem 1rem; border-radius: 9px; text-decoration: none; font-weight: 600 }
 dd { color: var(--muted); margin: .25rem 0 1rem }
 a { color: var(--purple); text-underline-offset: .16em }
 .guide { margin-bottom: 2rem }

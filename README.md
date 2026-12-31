@@ -1,5 +1,9 @@
 # PoolCheck
 
+[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.1.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.1.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
+
+For the full release checks run `npm ci --ignore-scripts` and `npm run verify` with Node 24, Python 3 and CHROME_PATH set to Chrome. See [release and rollback instructions](RELEASING.md).
+
 Independent, offline tool for preparing a LuckyPool RandomX payout and a Tari Universe desktop receipt. Open **index.html** in an extracted copy of this repository. No server, account, internet connection or wallet required.
 
 The walkthrough uses fictional records. Choose **Enter records privately** to compare one paid mainnet XTM payment with one to ten completed incoming L1 receipts. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). Check both histories for other entries of the same amount before selecting **Compare records**.
