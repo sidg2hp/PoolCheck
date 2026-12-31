@@ -66,6 +66,9 @@ article span { margin-left: .5em; color: var(--purple); font-weight: 600 }
 #result p { max-width: 68ch }
 .note { font-size: .9rem; margin: 1rem 0 2rem }
 footer { border-top: 1px solid var(--line) }
+dt { font-weight: 650 }
+dd { color: var(--muted); margin: .25rem 0 1rem }
+a { color: var(--purple); text-underline-offset: .16em }
 .guide { margin-bottom: 2rem }
 .guide > p { color: var(--muted); margin-bottom: .8rem }
 details { border-top: 1px solid var(--line) }
