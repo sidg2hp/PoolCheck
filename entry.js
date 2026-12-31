@@ -165,12 +165,12 @@ document.querySelector('#compare').addEventListener('click', () => {
     const action = result.outside
       ? 'The net amount agrees on at least one receipt more than 24 hours before or after the payout. Recheck the dates and UTC offsets.'
       : 'The amounts differ. Check the net payout after fees and look for another completed receipt.';
-    showResult('No match in the entered receipts', action + ' This result covers only the entries you checked.');
+    showResult('No match in the entered receipts', action + ' This result covers only the entries you checked. Recheck after the next wallet update. If still missing, ask pool support to confirm payout status.');
   } else if (result.kind === 'ambiguous') {
     const explanation = result.indexes.length > 1
       ? 'Several receipts match the net amount. Timing alone cannot identify the payment.'
       : 'You reported another entry with this amount. The listed receipt is only one possibility.';
-    showResult('Ambiguous', explanation + ' Compare the original records for duplicate entries and check the time zones.',
+    showResult('Ambiguous', explanation + ' Compare the original records for duplicate entries and check the time zones. Keep all candidates until you can distinguish them using independent records.',
       candidateList(result.indexes, incoming, payment));
   } else if (result.kind === 'possible') {
     const { row, deltaMinutes, microXtm } = result.evidence;
@@ -180,7 +180,7 @@ document.querySelector('#compare').addEventListener('click', () => {
     const timing = deltaMinutes === 0 ? 'in the same minute as' :
       deltaMinutes > 0 ? 'after' : 'before';
     showResult('Possible match', 'Receipt ' + row + ' and the net payout both show ' +
-      amount + ' XTM. The receipt is ' + timing + ' the payout (' + signed + ' min).');
+      amount + ' XTM. The receipt is ' + timing + ' the payout (' + signed + ' min). Check the original histories before marking it reconciled.');
   }
 });
 const reason = document.querySelector('#reason');
@@ -201,7 +201,7 @@ function updateReceipt() {
 direction.addEventListener('change', updateReceipt);
 const checks = [
   ['paid', 'Does the pool mark this payment as paid?', 'Wait for a paid record. Accrued rewards are still in the pool.'],
-  ['synced', 'Is Tari Universe fully synced?', 'Wait for the wallet to finish syncing before using its history.'],
+  ['synced', 'Is Tari Universe fully synced?', 'Wait for the wallet to finish syncing before using its history. Then reopen incoming transfers and check for a completed receipt.'],
   ['precise', 'Can you see the exact net XTM after fees?', 'Check fees and precision. A rounded amount cannot be used.']
 ].map(([id, question, help]) => {
   const label = document.createElement('label');
