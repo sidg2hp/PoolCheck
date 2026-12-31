@@ -30,6 +30,16 @@ class LedgerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pilot.report(rows, merges=[["A", code]])
 
+    def test_return_is_a_person_on_a_later_utc_day(self):
+        first, later = self.rows[:2]
+        same = dict(first, return_kind="new")
+        self.assertEqual(pilot.report([first, same])["returning"], 0)
+        self.assertEqual(pilot.report([first, dict(later, return_kind="first")])["returning"], 0)
+        third = dict(later, date_utc="2026-12-22", participant_code="Z", return_kind="new")
+        fourth = dict(later, date_utc="2026-12-23")
+        result = pilot.report([third, fourth, later, first], merges=[["Z", "A"]])
+        self.assertEqual([result[k] for k in ("returning", "new_payout", "follow_up")], [1, 1, 1])
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),

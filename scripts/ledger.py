@@ -77,7 +77,19 @@ def report(rows, merges=None):
     people = {}
     for r in completed:
         people.setdefault(codes[r["participant_code"]], []).append(r)
+    followups, new_payouts = set(), set()
+    for person, checks in people.items():
+        first = min(r["date_utc"] for r in checks)
+        for r in checks:
+            if r["date_utc"] <= first:
+                continue
+            if r["return_kind"] == "follow-up":
+                followups.add(person)
+            elif r["return_kind"] == "new":
+                new_payouts.add(person)
     return {"testers": len(people), "anonymous_feedback": anonymous,
+            "returning": len(followups | new_payouts), "follow_up": len(followups),
+            "new_payout": len(new_payouts),
             "completed_checks": len(completed), "excluded": len(rows) - len(eligible),
             "dropouts": len(eligible) - len(completed)}
 
