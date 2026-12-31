@@ -28,6 +28,19 @@
     <p>Tested in Chromium with synthetic data. Live pool and wallet field formats still need confirmation. Start with the <a href="index.html">sample</a> and read the <a href="evidence.html">pilot evidence</a>.</p>
   </section>
   <section>
+    <h2>Verification on 31 December 2026</h2>
+    <dl>
+      <dt>Chromium 149.0.7827.55 on Windows</dt>
+      <dd>Passed the walkthrough, disconnected comparison, ten-receipt reset, worksheet and download checks. Keyboard navigation, forced colors, reduced motion and 320 px reflow at 200% CSS zoom passed.</dd>
+      <dt>Firefox 162.0.1 and WebKit 27.2 on Windows</dt>
+      <dd>The three sample states and restored-input checks passed in both engines and Chromium. Tab duplication used simulated restored fields.</dd>
+      <dt>Privacy and recovery</dt>
+      <dd>The synthetic leak test detected an intentional storage write. An isolated rebuild of v0.4.0 passed offline tests and matched its released ZIP checksum. Production stayed online.</dd>
+      <dt>Outside verified coverage</dt>
+      <dd>Physical phones, Safari, assistive technology and live wallet installations remain unverified. Mobile keyboard tests used emulation. No real miner records were used.</dd>
+    </dl>
+  </section>
+  <section>
     <h2>Privacy and limits</h2>
     <p>The comparison runs in this tab. The hosted site requests its static files from GitHub Pages. For a fully offline session, use the extracted copy. External links require a connection.</p>
     <p>Never enter wallet addresses, keys or recovery words. Clearing the session removes records from the app. A question you copied can remain on your clipboard.</p>

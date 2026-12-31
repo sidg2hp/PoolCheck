@@ -8,6 +8,6 @@ Follow the browser installation and verification steps in README.md. The public 
 
 ## Rollback
 
-Disable Pages in repository settings if a privacy issue requires immediate withdrawal. Preserve the failing run ID and avoid collecting user records. For this first release there is no previous deployed build.
+Disable Pages in repository settings if a privacy issue requires immediate withdrawal. Preserve the failing run ID and avoid collecting user records. The v0.4.0 rollback rehearsal rebuilt the tagged source in isolation with the original ZIP digest and passed the extracted workflow. It did not change production.
 
 For later releases, identify the last known good tag, check out its files on a repair branch from main and review the restoration diff. Keep the history intact. Issue a fresh patch version with updated release links, run all checks and deploy it from main through the same gate. Never move published tags. Recheck the signed-out workflow and checksum before announcing recovery.
