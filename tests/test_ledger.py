@@ -69,6 +69,26 @@ class LedgerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.validate(dict(row, approved_public_evidence_url="javascript:bad"))
 
+    def test_threshold_and_complement(self):
+        stats = pilot.report(self.rows)
+        self.assertEqual(pilot.public_summary(stats), {"testers": None})
+        for hits in (1, 4, 5, 6, 9, 10):
+            output = pilot.public_summary(dict(stats, testers=10, helpful=hits, paired_testers=hits))
+            self.assertEqual("helpful" in output, hits == 5)
+            self.assertEqual("paired_testers" in output, hits == 5)
+            self.assertEqual("tool_median_seconds" in output, hits == 5)
+            self.assertNotIn("completed_checks", output)
+
+    def test_public_schema_rejects_identifiers_and_raw_data(self):
+        stats = pilot.report(self.rows)
+        for field, value in (("participant_code", "A"), ("rows", self.rows),
+                             ("testers", "ABC"), ("assisted", True), ("manual_median_seconds", ["A"])):
+            with self.assertRaises(ValueError):
+                pilot.public_summary(dict(stats, **{field: value}))
+        with self.assertRaises(ValueError):
+            pilot.export(self.rows, {})
+        self.assertEqual(pilot.export([], {}), {"testers": 0})
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),

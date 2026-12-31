@@ -144,10 +144,43 @@ def report(rows, merges=None, withdrawn=None, revoked=None):
             "dropouts": len(eligible) - len(completed)}
 
 
+COUNTS = {"testers", "anonymous_feedback", "references_for_review", "helpful", "unhelpful",
+          "assisted", "paired_testers", "returning", "follow_up", "new_payout",
+          "completed_checks", "excluded", "dropouts"}
+TIMES = {"manual_median_seconds", "tool_median_seconds"}
+GROUPS = ("returning", "helpful", "unhelpful", "assisted", "paired_testers")
+
+
+def public_summary(stats):
+    # Fail closed on schema changes. Never serialize an input mapping directly.
+    require(set(stats) == COUNTS | TIMES)
+    require(all(type(stats[k]) is int and stats[k] >= 0 for k in COUNTS))
+    require(all((stats[k] is None if not stats["paired_testers"] else
+                 type(stats[k]) in (int, float) and 0 < stats[k] <= 99999) for k in TIMES))
+    n = stats["testers"]
+    require(all(stats[k] <= n for k in GROUPS))
+    if not n:
+        return {"testers": 0}
+    result = {"testers": n if n >= 5 else None}
+    for k in GROUPS:
+        if min(stats[k], n - stats[k]) >= 5:
+            result[k] = stats[k]
+    if "paired_testers" in result:
+        for k in TIMES:
+            result[k] = stats[k]
+    return result
+
+
+def export(rows, settings):
+    require(all(row["source_channel"] != "synthetic" for row in rows))
+    return public_summary(report(rows, **settings))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("ledger")
     parser.add_argument("--settings")
+    parser.add_argument("--public", action="store_true")
     args = parser.parse_args()
     try:
         settings = {}
@@ -156,7 +189,9 @@ def main():
                 settings = json.load(source)
             require(isinstance(settings, dict) and set(settings) <= {"merges", "withdrawn", "revoked"})
             require(all(isinstance(value, list) for value in settings.values()))
-        print(json.dumps(report(read_ledger(args.ledger), **settings), sort_keys=True))
+        rows = read_ledger(args.ledger)
+        summary = export(rows, settings) if args.public else report(rows, **settings)
+        print(json.dumps(summary, sort_keys=True))
     except (ValueError, OSError, csv.Error):
         print("Report rejected. Check file access, schema and consent locally.", file=sys.stderr)
         return 1
