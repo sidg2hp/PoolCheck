@@ -140,7 +140,9 @@ records.addEventListener('click', event => {
   if (!errors.hidden && event.target.matches('.fields + button')) summarizeErrors();
 });
 
-document.querySelector('#compare').addEventListener('click', () => {
+document.querySelector('#compare').addEventListener('click', event => {
+  // A second pointer click must not announce an unchanged result twice.
+  if (event.detail > 1 && comparison.hasChildNodes()) return;
   clearResult();
   changed.hidden = true;
   if (!ready() || direction.value !== 'incoming') return;

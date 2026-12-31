@@ -34,7 +34,8 @@ function receiptList(container, onChange) {
     node.append(remove);
     const row = { node, title, editor, remove };
     rows.push(row);
-    remove.addEventListener('click', () => {
+    remove.addEventListener('click', event => {
+      if (event.detail > 1) return;
       const index = rows.indexOf(row);
       if (index < 0 || rows.length === 1) return;
       editor.clear();
@@ -59,7 +60,9 @@ function receiptList(container, onChange) {
     append(false);
   }
 
-  add.addEventListener('click', () => append(true));
+  add.addEventListener('click', event => {
+    if (event.detail <= 1) append(true);
+  });
   reset();
   return { rows, reset };
 }
