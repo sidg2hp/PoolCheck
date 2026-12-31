@@ -52,7 +52,10 @@ def read_ledger(path):
 
 
 def report(rows):
-    return {"validated": len(rows)}
+    eligible = [r for r in rows if r["team_or_sample"] == "no" and r["own_records"] == "yes"]
+    completed = [r for r in eligible if r["completed"] == "yes"]
+    return {"completed_checks": len(completed), "excluded": len(rows) - len(eligible),
+            "dropouts": len(eligible) - len(completed)}
 
 
 def main():

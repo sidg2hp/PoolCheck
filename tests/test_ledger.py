@@ -12,6 +12,14 @@ class LedgerTest(unittest.TestCase):
     def setUp(self):
         self.rows = pilot.read_ledger(FIXTURE)
 
+    def test_mixed_sessions(self):
+        # Two A checks and one B check. C is a sample and D stopped.
+        result = pilot.report(self.rows)
+        self.assertEqual([result[k] for k in ("completed_checks", "excluded", "dropouts")], [3, 1, 1])
+        team = dict(self.rows[0], team_or_sample="yes")
+        example = dict(self.rows[0], own_records="no")
+        self.assertEqual(pilot.report([team, example])["completed_checks"], 0)
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),
