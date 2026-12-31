@@ -9,6 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "index.html", "entry.html", "evidence.html", "release.html", "style.css", "sample.js",
+    "calendar.js",
     "entry.js", "core.js", "records.js", "receipts.js", "support.js", "LICENSE", "guide.md",
 )
 
