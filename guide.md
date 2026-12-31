@@ -36,3 +36,18 @@ For [Universe issue 3688](https://github.com/tari-project/universe/issues/3688),
 Use 12.345678 XTM at 12:00 UTC on 5 January 2027. At 17:35 India time the same amount gives one possible candidate. Add another at 12:15 UTC and both are ambiguous. Replace both with 12.345679 XTM at 12:05 UTC and neither matches. These invented rows demonstrate why a time and amount heuristic cannot supply the confirmed pool identities requested by maintainers.
 
 If contributing, check the issue status first. Share the pinned example, expected outcomes and app version only. Leave address verification to operators and maintainers. Never submit miner records or treat a possible match as a pool label.
+
+## Volunteer desk
+
+Ask which step is confusing and whether the wallet has synced. Ask for the category only. Never request a seed, password, address, transaction identifier, amount, timestamp, log, screenshot, wallet file, remote access or a test transfer.
+
+| Question | Safe next step |
+|---|---|
+| Still earning or waiting? | Check the [pool dashboard](https://luckypool.io/tarirx) privately. Ask the operator about status and fees through its own support channel. |
+| History still syncing? | Wait for sync. If stuck, check the [Universe release notes](https://github.com/tari-project/universe/releases) and ask maintainers about the version and OS only. |
+| Two possible receipts? | Use the exercise below. [Issue 3688](https://github.com/tari-project/universe/issues/3688) explains the labeling problem. Leave attribution unresolved. |
+| No candidate? | Recheck net precision, zone and date. Ask pool support to confirm dispatch. For exchange credit contact the destination service. Never advise resending. |
+
+### Data-free handoff
+
+Give the next volunteer only the [sample](index.html). Ask them to add a second receipt. They should see Ambiguous, explain that either receipt could fit, decline to choose the nearest and remove the second receipt to return to Possible match. Stop if any step requires personal information.

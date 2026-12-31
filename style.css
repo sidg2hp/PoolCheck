@@ -12,22 +12,22 @@
   #worksheet p { margin: 10pt 0; color: black }
 }
 :root {
-  --ink: #20183e;
-  --purple: #5634b6;
-  --line: #d5cde9;
-  --muted: #5c5474;
-  --page: #f3f0fb;
-  font: 17px/1.5 "Segoe UI", system-ui, sans-serif;
+  --ink: #191934;
+  --purple: #5331c9;
+  --line: #d9dae6;
+  --muted: #51566d;
+  --page: #f6f7fc;
+  font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
 }
-body { width: min(940px,90%); margin: auto }
+body { width: min(1060px,91%); margin: auto }
 header, footer { padding: 1.3rem 0; color: var(--muted); font-size: .88rem }
 header, strong, article h2 { display: flex; align-items: center; justify-content: space-between }
 #hide { margin: 0; padding: .55rem .8rem }
 header { border-bottom: 1px solid var(--line) }
 header a { color: var(--purple); font-weight: 600; text-align: right; margin-left: .8rem }
-.entry { max-width: 760px; margin: auto }
+.entry { max-width: 840px; margin: auto }
 .entry section { padding: clamp(1rem, 4vw, 2rem); margin: 1.3rem 0; border-radius: 16px; background: white }
 .entry h1 { font-size: clamp(2rem, 5vw, 3rem) }
 .entry label { display: block; font-weight: 600 }
@@ -135,4 +135,21 @@ button { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
   article + article { border: 0; border-top: 2px dashed var(--line) }
   strong { font-size: 1.14rem }
   h2 { font-size: 1.1rem }
+}
+
+@media screen {
+  header strong { font-size: 1.52rem; font-weight: 800; letter-spacing: -.065em }
+  .entry header strong::before { content: ""; width: 1.4rem; height: 1.6rem; background: var(--purple); clip-path: polygon(50% 0,100% 25%,50% 52%,0 25%,0 40%,50% 67%,100% 40%,100% 55%,50% 82%,0 55%,0 70%,50% 100%,100% 70%,100% 25%) }
+  .entry main > section, #records section, .tools { border: 1px solid var(--line); border-radius: 12px; background: white }
+  .tools { padding: 1.5rem; display: grid; gap: .6rem; justify-items: start }
+  .entry h1 { margin-top: .9em; font-weight: 750; max-width: 20ch }
+  .entry main > p { max-width: 68ch }
+  .entry select, .entry input { background: #fafaff; border-color: #a8a9c0 }
+  .entry :is(input,select):focus { background: white }
+  .entry #records section > h2, #summary h2 { color: var(--purple); font-size: 1.5rem }
+  .entry #comparison[data-outcome="possible"] { background: #dcf8ef; color: #124c43 }
+  .entry #comparison[data-outcome="ambiguous"] { background: #fff2d1; color: #693906 }
+  footer { margin-top: 2rem; padding-bottom: 2.5rem }
+  button, .downloads a:first-child { border-radius: 8px }
+  .entry dd { margin-top: .2rem }
 }
