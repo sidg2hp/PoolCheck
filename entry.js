@@ -13,8 +13,8 @@ const next = document.querySelector('#next');
 const records = document.querySelector('#records');
 const pool = recordEditor(document.querySelector('#pool'), 'payment');
 const direction = document.querySelector('#direction');
-const receiptPanel = document.querySelector('#receipt');
-const receipt = recordEditor(receiptPanel, 'receipt');
+const receiptPanel = document.querySelector('#receipt-panel');
+const receipts = receiptList(document.querySelector('#rows'), invalidateComparison);
 const review = document.querySelector('#review');
 const repeat = document.querySelector('#repeat');
 const comparison = document.querySelector('#comparison');
@@ -42,22 +42,22 @@ document.querySelector('#compare').addEventListener('click', () => {
   if (!ready() || direction.value !== 'incoming') return;
   const payment = pool.validate();
   if (!payment) return;
-  const incoming = receipt.validate();
-  if (!incoming) return;
+  const incoming = receipts.rows.map(row => row.editor.validate());
+  if (incoming.some(value => !value)) return;
   const result = PoolCheck.compare({
     supported: route.value === 'direct' && direction.value === 'incoming',
     ...Object.fromEntries(checks.map(({ field }) => [field.id, field.value === 'yes'])),
     repeated: { yes: true, no: false }[repeat.value],
     payout: payment,
-    receipts: [incoming]
+    receipts: incoming
   });
   if (result.kind === 'incomplete') {
     showResult('More information needed', 'Check both histories for other entries with the same amount.');
   } else if (result.kind === 'none') {
     const action = result.outside
-      ? 'The net amount agrees, but the receipt is more than 24 hours before or after the payout. Recheck the dates and UTC offsets.'
+      ? 'The net amount agrees on at least one receipt more than 24 hours before or after the payout. Recheck the dates and UTC offsets.'
       : 'The amounts differ. Check the net payout after fees and look for another completed receipt.';
-    showResult('No match in the entered receipt', action + ' This result covers only the entry you checked.');
+    showResult('No match in the entered receipts', action + ' This result covers only the entries you checked.');
   } else if (result.kind === 'ambiguous') {
     showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
   } else if (result.kind === 'possible') {
@@ -80,7 +80,7 @@ const reasons = {
 
 function updateReceipt() {
   invalidateComparison();
-  receipt.clear();
+  receipts.reset();
   receiptPanel.hidden = !ready() || direction.value !== 'incoming';
   review.hidden = receiptPanel.hidden;
   reason.textContent = reasons[direction.value] || '';

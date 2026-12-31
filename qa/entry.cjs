@@ -69,12 +69,12 @@ async function exercise(page, width) {
     assert.match(await page.locator('#reason').innerText(), hint);
     assert.ok(await page.locator('#receipt').isHidden());
     assert.equal(await page.locator('#receipt-amount').inputValue(), '');
-    assert.equal(await page.evaluate(() => receipt.value), null);
+    assert.equal(await page.evaluate(() => receipts.rows[0].editor.value), null);
     assert.equal(await page.locator('#pool-amount').inputValue(), payout.amount);
   }
   await enterReceipt();
   assert.match(await page.locator('#receipt [role=status]').innerText(), /2027-01-05 19:40 UTC/);
-  assert.equal(await page.evaluate(() => receipt.value.microXtm), 15n);
+  assert.equal(await page.evaluate(() => receipts.rows[0].editor.value.microXtm), 15n);
   const result = page.locator('#comparison');
   const compare = async (repeat, expected) => {
     await page.locator('#repeat').selectOption(repeat);
@@ -131,7 +131,7 @@ async function exercise(page, width) {
     assert.equal(await page.locator('#route').inputValue(), '');
     assert.ok(await page.locator('#records').isHidden());
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('input, select')].every(el => !el.value)));
-    assert.deepEqual(await page.evaluate(() => [pool.value, receipt.value]), [null, null]);
+    assert.deepEqual(await page.evaluate(() => [pool.value, receipts.rows[0].editor.value]), [null, null]);
     assert.equal(await page.locator('#records [role=status]').allTextContents().then(parts => parts.join('')), '');
   }
   async function restart() {

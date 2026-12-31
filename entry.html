@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="core.js"></script>
   <script defer src="records.js"></script>
+  <script defer src="receipts.js"></script>
   <script defer src="entry.js"></script>
 </head>
 <body class="entry">
@@ -44,9 +45,9 @@
       <div id="pool"></div>
     </section>
     <section aria-labelledby="wallet-label">
-      <h2 id="wallet-label">Wallet receipt</h2>
-      <p>Check the entry in your synced Tari Universe L1 history. Use the time zone shown for this receipt.</p>
-      <label for="direction">Transaction type</label>
+      <h2 id="wallet-label">Wallet receipts</h2>
+      <p>Enter up to ten completed incoming transfers from Tari Universe L1 history. Use the offset shown for each receipt.</p>
+      <label for="direction">Transaction type for all receipts</label>
       <select id="direction" autocomplete="off">
         <option value="">Choose a type</option>
         <option value="incoming">Received · Complete</option>
@@ -55,10 +56,14 @@
         <option value="unknown">Other or unclear</option>
       </select>
       <p id="reason" role="status"></p>
-      <div id="receipt" hidden></div>
+      <div id="receipt-panel" hidden>
+        <div id="rows"></div>
+        <button type="button" id="add">Add receipt</button>
+        <span id="count" aria-live="polite"></span>
+      </div>
     </section>
     <section id="review" hidden aria-label="Compare records">
-      <label for="repeat">Within the search window, are there other pool payments or wallet receipts for this same net amount?</label>
+      <label for="repeat">Apart from the records entered here, are there other payments or receipts for this amount within the search window?</label>
       <select id="repeat" autocomplete="off">
         <option value="">Check both histories</option>
         <option value="no">No other entries</option>
@@ -69,7 +74,7 @@
       <div id="comparison" role="status" aria-atomic="true"></div>
       <p>These records alone cannot verify the sender or prove that a payment settled.</p>
     </section>
-    <button type="button" id="reset">Clear both records and start over</button>
+    <button type="button" id="reset">Clear all records and start over</button>
   </div>
 </main>
 <footer>Independent project · No wallet connection or data upload</footer>

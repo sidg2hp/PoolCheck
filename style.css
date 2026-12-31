@@ -20,6 +20,10 @@ header a { color: var(--purple); font-weight: 600; text-align: right; margin-lef
 .entry label { display: block; font-weight: 600 }
 #questions label, label[for="direction"] { margin-top: 1rem }
 #records { margin-bottom: 2rem }
+.receipt-row { margin: 1.2rem 0; padding: 1rem 0 0; border-top: 1px dashed var(--line) }
+.receipt-row h3 { margin: 0; font-size: 1.05rem }
+#count { margin-left: .6rem; color: var(--muted) }
+button:disabled { background: var(--line); color: var(--ink); cursor: default }
 #reset { background: transparent; color: var(--purple); text-decoration: underline; margin: 0 0 .8rem; padding-left: 0 }
 #review > p { font-size: .93rem; margin-top: 1rem }
 #comparison h2 { font-size: 1.15rem }
