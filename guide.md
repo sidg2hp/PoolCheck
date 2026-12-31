@@ -28,3 +28,11 @@ No installed Universe desktop versions or private LuckyPool dashboards have been
 - **Universe desktop v1.6.24**. Source review only. English [wallet labels](https://github.com/tari-project/universe/blob/v1.6.24/public/locales/en/wallet.json) include Status, Direction, Amount and Date. The [details view](https://github.com/tari-project/universe/blob/v1.6.24/src/components/transactions/history/transactionDetails/getTransactionListEntries.tsx) selects a [formatter](https://github.com/tari-project/universe/blob/v1.6.24/src/utils/formatters.ts) that can round amounts. The [date helper](https://github.com/tari-project/universe/blob/v1.6.24/src/components/transactions/history/helpers.ts) requests month, day, hour and minute without year or zone. Stop unless full precision, year and historical offset can be confirmed independently.
 - **PoolCheck inputs**. Net amount and Received amount accept positive XTM with up to six decimals. Use YYYY-MM-DD, HH:mm and Z or a signed UTC offset for that day. Never pad a rounded display to infer exact digits.
 - **Unsupported**. Other pools, exchange credit, swaps, bridges, mobile wallets and L2 transfers. No other desktop release has been verified.
+
+## Reproduce the sender ambiguity
+
+For [Universe issue 3688](https://github.com/tari-project/universe/issues/3688), run `node --test tests/upstream.test.cjs` from a fresh checkout with Node 24. No wallet or packages are needed.
+
+Use 12.345678 XTM at 12:00 UTC on 5 January 2027. At 17:35 India time the same amount gives one possible candidate. Add another at 12:15 UTC and both are ambiguous. Replace both with 12.345679 XTM at 12:05 UTC and neither matches. These invented rows demonstrate why a time and amount heuristic cannot supply the confirmed pool identities requested by maintainers.
+
+If contributing, check the issue status first. Share the pinned example, expected outcomes and app version only. Leave address verification to operators and maintainers. Never submit miner records or treat a possible match as a pool label.
