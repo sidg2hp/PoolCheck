@@ -38,7 +38,7 @@ async function exercise(page, width) {
     for (const [key, value] of Object.entries(values)) {
       await page.locator('#' + prefix + '-' + key).fill(value);
     }
-    await page.locator('#' + prefix + ' button').click();
+    await page.locator('#' + prefix + ' button:not(.remove)').click();
   };
   const payout = { amount: '23.567891', date: '2027-01-05', clock: '12:00', offset: 'Z' };
   await fill('pool', { amount: '0', date: '2027-02-29', clock: '25:00', offset: 'IST' });

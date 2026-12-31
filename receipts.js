@@ -7,8 +7,10 @@ function receiptList(container, onChange) {
   function refresh() {
     count.textContent = rows.length + ' of 10';
     add.disabled = rows.length >= 10;
-    rows.forEach(({ node, title }, index) => {
+    rows.forEach(({ node, title, remove }, index) => {
       title.textContent = 'Receipt ' + (index + 1);
+      remove.hidden = rows.length === 1;
+      remove.setAttribute('aria-label', 'Remove receipt ' + (index + 1));
       node.querySelector('button').setAttribute('aria-label', 'Validate receipt ' + (index + 1));
     });
   }
@@ -25,7 +27,23 @@ function receiptList(container, onChange) {
     node.append(title);
     const editor = recordEditor(node, 'receipt');
     container.append(node);
-    rows.push({ node, title, editor });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = 'Remove';
+    node.append(remove);
+    const row = { node, title, editor, remove };
+    rows.push(row);
+    remove.addEventListener('click', () => {
+      const index = rows.indexOf(row);
+      if (index < 0 || rows.length === 1) return;
+      editor.clear();
+      rows.splice(index, 1);
+      node.remove();
+      refresh();
+      onChange();
+      (rows[index] || rows.at(-1)).node.querySelector('input').focus();
+    });
     refresh();
     if (focus) {
       onChange();
