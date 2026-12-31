@@ -32,6 +32,18 @@ function recordEditor(container, kind) {
   validate.type = 'button';
   validate.textContent = 'Validate ' + kind;
 
+  function previewTime(utcMs) {
+    const utc = new Date(utcMs).toISOString().slice(0, 16).replace('T', ' ');
+    const day = utc.slice(0, 10);
+    const entered = fields.date.input.value;
+    const shift = day === entered ? '' : day < entered ? ' · Previous day in UTC' : ' · Next day in UTC';
+    return utc + ' UTC' + shift;
+  }
+
+  function readTime() {
+    return PoolCheck.parseTime(fields.date.input.value + 'T' + fields.clock.input.value + fields.offset.input.value);
+  }
+
   function invalidate() {
     record = null;
     status.textContent = '';
@@ -61,6 +73,12 @@ function recordEditor(container, kind) {
     input.addEventListener('input', () => {
       invalidate();
       clearError();
+      status.setAttribute('aria-live', 'polite');
+      try {
+        status.textContent = previewTime(readTime());
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+      }
     });
     group.append(label, input, error);
     grid.append(group);
@@ -88,10 +106,8 @@ function recordEditor(container, kind) {
       if (focusError) firstInvalid.focus();
       return;
     }
-    const timestamp = fields.date.input.value + 'T' + fields.clock.input.value + fields.offset.input.value;
-    record = Object.freeze({ microXtm: values.amount, utcMs: PoolCheck.parseTime(timestamp) });
-    const utc = new Date(record.utcMs).toISOString().slice(0, 16).replace('T', ' ');
-    status.textContent = 'Valid ' + kind + ' format · ' + utc + ' UTC';
+    record = Object.freeze({ microXtm: values.amount, utcMs: readTime() });
+    status.textContent = 'Valid ' + kind + ' format · ' + previewTime(record.utcMs);
     return record;
   }
   validate.addEventListener('click', () => validateRecord());
