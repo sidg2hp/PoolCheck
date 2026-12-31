@@ -74,10 +74,10 @@
         <option value="yes">Yes, repeated amount</option>
         <option value="unknown">Unsure</option>
       </select>
-      <button type="button" id="compare">Compare records</button>
+      <button type="button" id="compare" aria-controls="comparison" aria-describedby="limits">Compare records</button>
       <p id="changed" hidden>Records changed. Check the repeat answer and compare again.</p>
       <div id="comparison" role="status" aria-atomic="true"></div>
-      <p>These records alone cannot verify the sender or prove that a payment settled.</p>
+      <p id="limits">These records alone cannot verify the sender or prove that a payment settled.</p>
     </section>
     <button type="button" id="reset">Clear all records and start over</button>
   </div>

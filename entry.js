@@ -105,15 +105,15 @@ records.addEventListener('input', event => {
 });
 repeat.addEventListener('change', markEdited);
 
-function showResult(title, detail) {
+function showResult(title, detail, ...extra) {
   const heading = document.createElement('h2');
   const description = document.createElement('p');
   heading.textContent = title;
   description.textContent = detail;
-  comparison.replaceChildren(heading, description);
+  comparison.replaceChildren(heading, description, ...extra);
 }
 
-function showCandidates(indexes, incoming, payment) {
+function candidateList(indexes, incoming, payment) {
   const list = document.createElement('ul');
   list.className = 'candidates';
   for (const index of indexes) {
@@ -128,11 +128,12 @@ function showCandidates(indexes, incoming, payment) {
     const jump = document.createElement('button');
     jump.type = 'button';
     jump.textContent = 'Receipt ' + (index + 1);
+    jump.setAttribute('aria-label', 'Receipt ' + (index + 1) + ' — review amount');
     jump.addEventListener('click', () => node.querySelector('input').focus());
     item.append(jump, ' · ' + (delta > 0 ? '+' : '') + delta + ' min');
     list.append(item);
   }
-  comparison.append(list);
+  return list;
 }
 
 records.addEventListener('click', event => {
@@ -169,8 +170,8 @@ document.querySelector('#compare').addEventListener('click', () => {
     const explanation = result.indexes.length > 1
       ? 'Several receipts match the net amount. Timing alone cannot identify the payment.'
       : 'You reported another entry with this amount. The listed receipt is only one possibility.';
-    showResult('Ambiguous', explanation + ' Compare the original records for duplicate entries and check the time zones.');
-    showCandidates(result.indexes, incoming, payment);
+    showResult('Ambiguous', explanation + ' Compare the original records for duplicate entries and check the time zones.',
+      candidateList(result.indexes, incoming, payment));
   } else if (result.kind === 'possible') {
     const { row, deltaMinutes, microXtm } = result.evidence;
     const digits = microXtm.toString().padStart(7, '0');

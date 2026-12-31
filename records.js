@@ -51,6 +51,8 @@ function recordEditor(container, kind) {
   }
 
   function validateRecord(focusError = true) {
+    // A batch check announces the combined result, not every row preview.
+    status.setAttribute('aria-live', focusError ? 'polite' : 'off');
     invalidate();
     const values = {};
     let firstInvalid;
