@@ -83,6 +83,26 @@ async function run(page) {
   await el('#route').selectOption('exchange');
   assert.equal(await result.textContent(), '');
   assert.equal(await el('#pool-amount').inputValue(), '');
+  await start();
+  await fill('pool', '0');
+  await fill('receipt', '8.5');
+  await el('#add').click();
+  await fill('receipt-2', '1.1', '25:00');
+  await el('#receipt-2-offset').fill('XYZ');
+  await compare();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'pool-amount');
+  assert.equal(await el('#errors a').count(), 3);
+  await el('#errors a').last().click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'receipt-2-offset');
+  await el('#receipt-2-offset').fill('Z');
+  assert.equal(await el('#errors a').count(), 2);
+  await el('#pool-amount').fill('8.5');
+  await compare();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'receipt-2-clock');
+  await el('#receipt-2-clock').fill('11:00');
+  assert.ok(await el('#errors').isHidden());
+  assert.equal(await el('#receipt-amount').inputValue(), '8.5');
+  assert.match(await compare(), /Possible match/);
 }
 
 (async () => {

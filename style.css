@@ -34,6 +34,10 @@ button:disabled { background: var(--line); color: var(--ink); cursor: default }
 .entry input { font-variant-numeric: tabular-nums }
 .entry input[aria-invalid="true"] { border-color: #a3243b }
 .error { color: #962137; font-size: .9rem; display: block }
+#errors { color: #71142b; border-left: 4px solid currentColor; padding: 1rem; background: #fff2f4 }
+#errors a { color: inherit; font-weight: 600 }
+#errors ul { margin-bottom: 0; padding-left: 1.3rem }
+.entry input { scroll-margin-top: 4rem }
 .entry button { margin-top: .8rem }
 .entry select, .entry input { display: block; width: 100%; min-width: 0; font: inherit; font-size: 1rem; font-weight: 400; margin: .45rem 0; padding: .7rem; border: 1px solid #82779e; border-radius: 7px; background: white; color: var(--ink) }
 .entry p { color: var(--muted) }

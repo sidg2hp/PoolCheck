@@ -50,7 +50,7 @@ function recordEditor(container, kind) {
     fields[key] = { input, error, parse, clearError };
   }
 
-  function validateRecord() {
+  function validateRecord(focusError = true) {
     invalidate();
     const values = {};
     let firstInvalid;
@@ -66,7 +66,7 @@ function recordEditor(container, kind) {
       }
     }
     if (firstInvalid) {
-      firstInvalid.focus();
+      if (focusError) firstInvalid.focus();
       return;
     }
     const timestamp = fields.date.input.value + 'T' + fields.clock.input.value + fields.offset.input.value;
@@ -75,7 +75,7 @@ function recordEditor(container, kind) {
     status.textContent = 'Valid ' + kind + ' format · ' + utc + ' UTC';
     return record;
   }
-  validate.addEventListener('click', validateRecord);
+  validate.addEventListener('click', () => validateRecord());
 
   container.append(grid, validate, status);
   return {

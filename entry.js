@@ -20,6 +20,31 @@ const repeat = document.querySelector('#repeat');
 const comparison = document.querySelector('#comparison');
 
 const changed = document.querySelector('#changed');
+const errors = document.querySelector('#errors');
+
+function summarizeErrors() {
+  const invalid = records.querySelectorAll('input[aria-invalid="true"]');
+  errors.hidden = !invalid.length;
+  errors.replaceChildren();
+  if (!invalid.length) return;
+  const title = document.createElement('h2');
+  title.textContent = 'Check these fields';
+  const list = document.createElement('ul');
+  for (const field of invalid) {
+    const source = field.closest('.receipt-row')?.querySelector('h3').textContent || 'Pool payment';
+    const link = document.createElement('a');
+    link.href = '#' + field.id;
+    link.textContent = source + ' · ' + field.labels[0].textContent;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      field.focus();
+    });
+    const item = document.createElement('li');
+    item.append(link, ' — ', document.getElementById(field.id + '-error').textContent);
+    list.append(item);
+  }
+  errors.append(title, list);
+}
 
 function clearResult() {
   comparison.replaceChildren();
@@ -33,6 +58,7 @@ function markEdited() {
 function invalidateComparison() {
   markEdited();
   repeat.value = '';
+  if (!errors.hidden) summarizeErrors();
 }
 
 records.addEventListener('input', event => {
@@ -48,14 +74,21 @@ function showResult(title, detail) {
   comparison.replaceChildren(heading, description);
 }
 
+records.addEventListener('click', event => {
+  if (!errors.hidden && event.target.matches('.fields + button')) summarizeErrors();
+});
+
 document.querySelector('#compare').addEventListener('click', () => {
   clearResult();
   changed.hidden = true;
   if (!ready() || direction.value !== 'incoming') return;
-  const payment = pool.validate();
-  if (!payment) return;
-  const incoming = receipts.rows.map(row => row.editor.validate());
-  if (incoming.some(value => !value)) return;
+  const payment = pool.validate(false);
+  const incoming = receipts.rows.map(row => row.editor.validate(false));
+  summarizeErrors();
+  if (!payment || incoming.some(value => !value)) {
+    records.querySelector('input[aria-invalid="true"]').focus();
+    return;
+  }
   const result = PoolCheck.compare({
     supported: route.value === 'direct' && direction.value === 'incoming',
     ...Object.fromEntries(checks.map(({ field }) => [field.id, field.value === 'yes'])),
@@ -91,8 +124,8 @@ const reasons = {
 };
 
 function updateReceipt() {
-  invalidateComparison();
   receipts.reset();
+  invalidateComparison();
   receiptPanel.hidden = !ready() || direction.value !== 'incoming';
   review.hidden = receiptPanel.hidden;
   if (review.hidden) changed.hidden = true;
