@@ -19,15 +19,26 @@ const review = document.querySelector('#review');
 const repeat = document.querySelector('#repeat');
 const comparison = document.querySelector('#comparison');
 
-function invalidateComparison() {
+const changed = document.querySelector('#changed');
+
+function clearResult() {
   comparison.replaceChildren();
+}
+
+function markEdited() {
+  if (comparison.hasChildNodes()) changed.hidden = false;
+  clearResult();
+}
+
+function invalidateComparison() {
+  markEdited();
   repeat.value = '';
 }
 
-for (const editor of [document.querySelector('#pool'), receiptPanel]) {
-  editor.addEventListener('input', invalidateComparison);
-}
-repeat.addEventListener('change', () => comparison.replaceChildren());
+records.addEventListener('input', event => {
+  if (event.target.matches('input')) invalidateComparison();
+});
+repeat.addEventListener('change', markEdited);
 
 function showResult(title, detail) {
   const heading = document.createElement('h2');
@@ -38,7 +49,8 @@ function showResult(title, detail) {
 }
 
 document.querySelector('#compare').addEventListener('click', () => {
-  comparison.replaceChildren();
+  clearResult();
+  changed.hidden = true;
   if (!ready() || direction.value !== 'incoming') return;
   const payment = pool.validate();
   if (!payment) return;
@@ -83,6 +95,7 @@ function updateReceipt() {
   receipts.reset();
   receiptPanel.hidden = !ready() || direction.value !== 'incoming';
   review.hidden = receiptPanel.hidden;
+  if (review.hidden) changed.hidden = true;
   reason.textContent = reasons[direction.value] || '';
 }
 direction.addEventListener('change', updateReceipt);
@@ -110,6 +123,7 @@ function ready() {
 }
 
 function updateReadiness() {
+  invalidateComparison();
   const blocker = checks.find(({ field }) => field.value !== 'yes');
   next.textContent = ready() ? 'Ready for payment details.' : blocker?.help || '';
   records.hidden = !ready();

@@ -55,6 +55,34 @@ async function run(page) {
   assert.ok(await el('#receipt-4').isVisible());
   await el('#receipt-4 .remove').click();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'receipt-3-amount');
+  await fill('receipt-3', '13.218965');
+  assert.match(await compare(), /Possible match/);
+  for (const [id, value] of [['pool-clock', '12:01'], ['receipt-3-offset', '+01:00']]) {
+    await el('#' + id).fill(value);
+    assert.ok(await el('#changed').isVisible());
+    assert.equal(await result.textContent(), '');
+    assert.equal(await el('#repeat').inputValue(), '');
+    assert.match(await compare(), /Possible match/);
+    assert.ok(await el('#changed').isHidden());
+  }
+  await el('#repeat').selectOption('yes');
+  assert.equal(await result.textContent(), '');
+  await el('#compare').click();
+  assert.match(await result.innerText(), /Ambiguous/);
+  await el('#add').click();
+  assert.equal(await result.textContent(), '');
+  await el('#receipt-5 .remove').click();
+  await compare();
+  await el('#synced').selectOption('no');
+  assert.equal(await result.textContent(), '');
+  assert.ok(await el('#changed').isHidden());
+  await start();
+  await fill('pool', '1');
+  await fill('receipt', '1');
+  await compare();
+  await el('#route').selectOption('exchange');
+  assert.equal(await result.textContent(), '');
+  assert.equal(await el('#pool-amount').inputValue(), '');
 }
 
 (async () => {
