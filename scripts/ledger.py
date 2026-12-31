@@ -51,19 +51,49 @@ def read_ledger(path):
         return rows
 
 
-def report(rows):
+def identities(rows, merges):
+    parent = {r["participant_code"]: r["participant_code"] for r in rows}
+    parent.pop("ANON", None)
+
+    def root(code):
+        while parent[code] != code:
+            code = parent[code]
+        return code
+
+    require(isinstance(merges, list))
+    for pair in merges:
+        require(isinstance(pair, list) and len(pair) == 2)
+        require(all(isinstance(c, str) and c in parent for c in pair))
+        parent[root(pair[1])] = root(pair[0])
+    return {c: root(c) for c in parent}
+
+
+def report(rows, merges=None):
+    codes = identities(rows, [] if merges is None else merges)
+    anonymous = sum(r["participant_code"] == "ANON" for r in rows)
+    rows = list({tuple(r[k] for k in HEADER): r for r in rows if r["participant_code"] in codes}.values())
     eligible = [r for r in rows if r["team_or_sample"] == "no" and r["own_records"] == "yes"]
     completed = [r for r in eligible if r["completed"] == "yes"]
-    return {"completed_checks": len(completed), "excluded": len(rows) - len(eligible),
+    people = {}
+    for r in completed:
+        people.setdefault(codes[r["participant_code"]], []).append(r)
+    return {"testers": len(people), "anonymous_feedback": anonymous,
+            "completed_checks": len(completed), "excluded": len(rows) - len(eligible),
             "dropouts": len(eligible) - len(completed)}
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("ledger")
+    parser.add_argument("--settings")
     args = parser.parse_args()
     try:
-        print(json.dumps(report(read_ledger(args.ledger)), sort_keys=True))
+        settings = {}
+        if args.settings:
+            with open(args.settings, encoding="utf-8-sig") as source:
+                settings = json.load(source)
+            require(isinstance(settings, dict) and set(settings) <= {"merges"})
+        print(json.dumps(report(read_ledger(args.ledger), **settings), sort_keys=True))
     except (ValueError, OSError, csv.Error):
         print("Report rejected. Check file access, schema and consent locally.", file=sys.stderr)
         return 1

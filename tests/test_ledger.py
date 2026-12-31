@@ -20,6 +20,16 @@ class LedgerTest(unittest.TestCase):
         example = dict(self.rows[0], own_records="no")
         self.assertEqual(pilot.report([team, example])["completed_checks"], 0)
 
+    def test_repeated_anonymous_and_linked_codes(self):
+        rows = self.rows + self.rows + [dict(self.rows[0], participant_code=c) for c in ("X", "Y", "ANON")]
+        result = pilot.report(rows, merges=[["X", "Y"], ["A", "X"]])
+        self.assertEqual(result["testers"], 2)
+        self.assertEqual(result["anonymous_feedback"], 1)
+        self.assertEqual(pilot.report(self.rows * 2)["completed_checks"], 3)
+        for code in ("ANON", "MISSING"):
+            with self.assertRaises(ValueError):
+                pilot.report(rows, merges=[["A", code]])
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),
