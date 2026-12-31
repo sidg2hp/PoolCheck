@@ -29,6 +29,9 @@ def archive(target):
 
 
 def build():
+    if any(Path(name).suffix not in {".html", ".css", ".js"} and name not in {"LICENSE", "guide.md"}
+           for name in FILES):
+        raise ValueError("Unexpected private or non-runtime asset")
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     target = output / "PoolCheck.zip"

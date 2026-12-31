@@ -8,12 +8,12 @@ check(async page => {
   assert.match(await page.innerText('#result'), /Ambiguous/);
   await page.click('a[href="evidence.html"]');
   await page.waitForURL(site + 'evidence.html');
-  assert.match(await page.innerText('main'), /No reports yet/);
+  assert.match(await page.innerText('#summary h2'), /^(No reports yet|Limited reports|Reported use)$/);
   await page.click('header a');
   await page.waitForURL(site + 'index.html');
   await page.click('a[href="release.html"]');
   await page.waitForURL(site + 'release.html');
-  assert.match(await page.innerText('h1'), /v0\.3\.0/);
+  assert.match(await page.innerText('h1'), /v0\.4\.0/);
   assert.equal(await page.locator('[download]').getAttribute('href'), site + 'PoolCheck.zip');
   await page.click('a[href="entry.html"]');
   await page.waitForURL(site + 'entry.html');

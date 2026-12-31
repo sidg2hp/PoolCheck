@@ -5,6 +5,8 @@ from datetime import date
 import json
 import re
 import sys
+from hashlib import sha256
+from pathlib import Path
 from statistics import median
 from urllib.parse import urlsplit
 
@@ -176,11 +178,55 @@ def export(rows, settings):
     return public_summary(report(rows, **settings))
 
 
+LABELS = {
+    "testers": "Distinct testers",
+    "returning": "Returned on a later UTC day",
+    "helpful": "Reported a useful next step",
+    "unhelpful": "Reported no benefit",
+    "assisted": "Received assistance",
+    "paired_testers": "Testers with paired times",
+    "manual_median_seconds": "Median by eye (seconds)",
+    "tool_median_seconds": "Median with PoolCheck (seconds)",
+}
+
+
+def render(rows, settings):
+    data = export(rows, settings)
+    day = utc_today().isoformat()
+    lines = [f'  <p>Evidence review · <time datetime="{day}">{day} UTC</time></p>',
+             '  <section id="summary">']
+    if data["testers"] == 0:
+        lines.extend(['    <h2>No reports yet</h2>',
+                      '    <p>No qualifying completed checks have been reported. Demand remains unknown.</p>'])
+    elif data["testers"] is None:
+        lines.extend(['    <h2>Limited reports</h2>',
+                      '    <p>The group is too small to publish a count.</p>'])
+    else:
+        lines.extend(['    <h2>Reported use</h2>', '    <dl>'])
+        for key, label in LABELS.items():
+            if key in data:
+                lines.append(f'      <dt>{label}</dt><dd>{data[key]}</dd>')
+        lines.append('    </dl>')
+    lines.append('  </section>')
+    return "\n".join(lines)
+
+
+def update_page(path, fragment, approval):
+    require(approval == sha256(fragment.encode()).hexdigest())
+    before, start, rest = path.read_text(encoding="utf8").partition("<!-- evidence:start -->")
+    _, end, after = rest.partition("<!-- evidence:end -->")
+    require(start and end)
+    path.write_text(before + start + "\n" + fragment + "\n  " + end + after, encoding="utf8")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("ledger")
     parser.add_argument("--settings")
-    parser.add_argument("--public", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--public", action="store_true")
+    mode.add_argument("--preview", action="store_true")
+    mode.add_argument("--approve")
     args = parser.parse_args()
     try:
         settings = {}
@@ -190,10 +236,18 @@ def main():
             require(isinstance(settings, dict) and set(settings) <= {"merges", "withdrawn", "revoked"})
             require(all(isinstance(value, list) for value in settings.values()))
         rows = read_ledger(args.ledger)
+        if args.preview or args.approve is not None:
+            fragment = render(rows, settings)
+            if args.preview:
+                print(fragment)
+                print("Review digest", sha256(fragment.encode()).hexdigest())
+            else:
+                update_page(Path(__file__).resolve().parents[1] / "evidence.html", fragment, args.approve)
+            return 0
         summary = export(rows, settings) if args.public else report(rows, **settings)
         print(json.dumps(summary, sort_keys=True))
     except (ValueError, OSError, csv.Error):
-        print("Report rejected. Check file access, schema and consent locally.", file=sys.stderr)
+        print("Report rejected. Check access, schema, consent and review digest locally.", file=sys.stderr)
         return 1
     return 0
 

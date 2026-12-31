@@ -3,6 +3,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from datetime import date
+from hashlib import sha256
 from scripts import ledger as pilot
 
 FIXTURE = Path(__file__).parent / "fixtures" / "synthetic.csv"
@@ -10,6 +13,9 @@ FIXTURE = Path(__file__).parent / "fixtures" / "synthetic.csv"
 
 class LedgerTest(unittest.TestCase):
     def setUp(self):
+        clock = patch.object(pilot, "utc_today", return_value=date(2026, 12, 31))
+        clock.start()
+        self.addCleanup(clock.stop)
         self.rows = pilot.read_ledger(FIXTURE)
 
     def test_mixed_sessions(self):
@@ -88,6 +94,37 @@ class LedgerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.export(self.rows, {})
         self.assertEqual(pilot.export([], {}), {"testers": 0})
+
+    def test_abcd_rehearsal_is_private(self):
+        result = pilot.report(self.rows)
+        self.assertEqual([result[k] for k in ("testers", "returning", "dropouts", "assisted", "excluded")],
+                         [2, 1, 1, 1, 1])
+        with self.assertRaises(ValueError):
+            pilot.render(self.rows, {})
+
+    def test_review_binds_the_exact_public_fragment(self):
+        empty = pilot.render([], {})
+        self.assertIn("No reports yet", empty)
+        self.assertIn("2026-12-31", empty)
+        group = [dict(self.rows[0], source_channel="pilot", participant_code="PRIVATE" + str(i),
+                      assisted="yes" if i < 5 else "no") for i in range(10)]
+        limited = pilot.render(group[:1], {})
+        self.assertIn("Limited reports", limited)
+        full = pilot.render(group, {})
+        self.assertIn("Distinct testers</dt><dd>10", full)
+        self.assertIn("Received assistance</dt><dd>5", full)
+        self.assertNotIn("PRIVATE", full)
+        self.assertNotIn("Reported a useful next step", full)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "evidence.html"
+            markers = "<!-- evidence:start --><!-- evidence:end -->"
+            path.write_text(markers, encoding="utf8")
+            digest = sha256(empty.encode()).hexdigest()
+            with self.assertRaises(ValueError):
+                pilot.update_page(path, full, digest)
+            self.assertEqual(path.read_text(), markers)
+            pilot.update_page(path, empty, digest)
+            self.assertIn(empty, path.read_text())
 
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)

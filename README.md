@@ -1,6 +1,6 @@
 # PoolCheck
 
-[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.3.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.3.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
+[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.4.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.4.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
 
 For full checks use Node 24, Python 3 and CHROME_PATH pointing to Chrome. Run `npm ci --ignore-scripts`, `node node_modules/playwright-core/cli.js install firefox webkit` (add `--with-deps` on Linux), then `npm run verify`. See [release and rollback instructions](RELEASING.md).
 
@@ -29,6 +29,8 @@ With Python 3 and the browser test environment below, run `python scripts/packag
 The release gate runs a synthetic ten-receipt scenario from the extracted ZIP, covering midnight, duplicate amounts, removal, renumbering and reset. History checks use Chromium, Firefox and WebKit. Tab duplication is simulated with a second tab and restored controls.
 
 ## Try the pilot
+
+See the [offline reporting instructions](pilot.md#offline-reporting) for voluntary feedback. The website has no ledger access. The published summary contains reviewed aggregates only.
 
 Follow the [trial protocol](pilot.md) with the sample records. Switch to two receipts, then use the checklist to distinguish earned rewards from dispatched payments. Keep real records out of this sample build.
 

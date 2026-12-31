@@ -4,7 +4,8 @@ const fs = require('node:fs');
 
 test('pilot page separates public feedback from measured use', () => {
   const html = fs.readFileSync('evidence.html', 'utf8');
-  for (const required of ['No reports yet', 'datetime=', 'Distinct tester', 'Return visit', 'exclude', 'self-reports', 'public GitHub issue', 'Never post']) {
+  assert.match(html, /id="summary">\s*<h2>(No reports yet|Limited reports|Reported use)<\/h2>/);
+  for (const required of ['datetime=', 'Distinct tester', 'Return visit', 'exclude', 'self-reports', 'public GitHub issue', 'Never post', 'below five', 'pilot.md']) {
     assert.ok(html.includes(required), required);
   }
   assert.doesNotMatch(html, /<form|<script|<iframe|<input|\d+ (testers|users)/i);
