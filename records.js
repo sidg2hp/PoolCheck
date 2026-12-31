@@ -1,4 +1,20 @@
 // Keep values in the active page only. No form submission or persisted draft.
+function configureDate(input, label) {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  input.type = 'date';
+  if (input.type === 'date') {
+    input.min = '2000-01-01';
+    input.max = '2099-12-31';
+    label.textContent = 'Date (2000–2099)';
+    return;
+  }
+  input.inputMode = 'numeric';
+  label.textContent = 'Date (YYYY-MM-DD or 8 digits YYYYMMDD)';
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  });
+}
+
 function recordEditor(container, kind) {
   const grid = document.createElement('div');
   grid.className = 'fields';
@@ -34,6 +50,7 @@ function recordEditor(container, kind) {
     input.required = true;
     label.htmlFor = input.id;
     label.textContent = title;
+    if (key === 'date') configureDate(input, label);
     error.id = input.id + '-error';
     error.className = 'error';
     input.setAttribute('aria-describedby', error.id);

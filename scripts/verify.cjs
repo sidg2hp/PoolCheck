@@ -32,5 +32,6 @@ try {
 for (const suite of ['walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow', 'worksheet', 'return', 'reminder', 'feedback']) {
   run(process.execPath, ['qa/' + suite + '.cjs']);
 }
+run(process.execPath, ['qa/mobile.cjs']);
 run(process.execPath, ['qa/history.cjs']);
 run(process.platform === 'win32' ? 'python' : 'python3', ['scripts/package.py']);
