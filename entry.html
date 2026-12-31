@@ -9,6 +9,7 @@
   <script defer src="core.js"></script>
   <script defer src="records.js"></script>
   <script defer src="receipts.js"></script>
+  <script defer src="support.js"></script>
   <script defer src="entry.js"></script>
 </head>
 <body class="entry">
@@ -78,6 +79,11 @@
     </section>
     <button type="button" id="reset">Clear all records and start over</button>
   </div>
+  <section id="support" aria-labelledby="help-title" hidden>
+    <h2 id="help-title">Ask support</h2>
+    <p>Preview this question before sharing it yourself. It contains no payment details.</p>
+    <blockquote id="message"></blockquote>
+  </section>
 </main>
 <footer>Independent project · No wallet connection or data upload</footer>
 </body>

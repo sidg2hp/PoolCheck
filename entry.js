@@ -21,6 +21,13 @@ const comparison = document.querySelector('#comparison');
 
 const changed = document.querySelector('#changed');
 const errors = document.querySelector('#errors');
+const support = document.querySelector('#support');
+const message = document.querySelector('#message');
+
+function previewSupport(kind) {
+  message.textContent = supportText(kind);
+  support.hidden = !message.textContent;
+}
 
 function summarizeErrors() {
   const invalid = records.querySelectorAll('input[aria-invalid="true"]');
@@ -47,6 +54,7 @@ function summarizeErrors() {
 }
 
 function clearResult() {
+  previewSupport();
   comparison.replaceChildren();
   for (const { node, title } of receipts.rows) {
     node.classList.remove('candidate');
@@ -122,6 +130,7 @@ document.querySelector('#compare').addEventListener('click', () => {
     payout: payment,
     receipts: incoming
   });
+  previewSupport(result.kind);
   if (result.kind === 'incomplete') {
     showResult('More information needed', 'Check both histories for other entries with the same amount.');
   } else if (result.kind === 'none') {
@@ -203,6 +212,7 @@ function updateRoute() {
   readiness.hidden = route.value !== 'direct';
   for (const { field } of checks) field.value = '';
   updateReadiness();
+  if (route.value && route.value !== 'direct') previewSupport('unsupported');
 }
 
 function clearSession() {

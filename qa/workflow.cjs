@@ -135,6 +135,22 @@ async function run(page) {
   assert.equal(await el('#route').inputValue(), '');
   assert.equal(await el('#errors a').count(), 0);
   assert.equal(await result.textContent(), '');
+  const message = el('#message');
+  await el('#route').selectOption('converted');
+  assert.match(await message.innerText(), /Which service/);
+  await start();
+  assert.ok(await el('#support').isHidden());
+  await fill('pool', '54.343219');
+  await fill('receipt', '54.343219', '12:02');
+  for (const [answer, expected] of [['unknown', /repeated payments/], ['yes', /distinguish/], ['no', /confirm its source/]]) {
+    await compare(answer);
+    assert.match(await message.innerText(), expected);
+    assert.doesNotMatch(await message.innerText(), /[0-9]|XTM|UTC|receipt-/);
+  }
+  await el('#receipt-amount').fill('1');
+  assert.equal(await message.textContent(), '');
+  await compare();
+  assert.match(await message.innerText(), /after fees/);
 }
 
 (async () => {
