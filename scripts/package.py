@@ -52,10 +52,13 @@ def build():
             for name in FILES:
                 data = (path / name).read_bytes()
                 (output / name).write_bytes(data)
-        for suite in ("walkthrough", "workflow", "pilot"):
+        for suite in ("walkthrough", "workflow", "pilot", "tour"):
             subprocess.run(["node", str(ROOT / "qa" / (suite + ".cjs"))], cwd=path, check=True)
     digest = sha256(target.read_bytes()).hexdigest()
-    (output / "SHA256SUMS").write_bytes(f"{digest}  {target.name}\n".encode())
+    manifest = [f"{digest}  {target.name}\n"]
+    for name in FILES:
+        manifest.append(f"{sha256((output / name).read_bytes()).hexdigest()}  {name}\n")
+    (output / "SHA256SUMS").write_bytes("".join(manifest).encode())
     print("Offline package verified", digest)
 
 

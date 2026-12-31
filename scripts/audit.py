@@ -33,7 +33,11 @@ def audit(files):
     check("MIT License" in files["LICENSE"] and "Permission is hereby granted" in files["LICENSE"])
     for source in ("https://luckypool.io/tarirx", "universe/issues/3688", "universe/blob/v1.6.24/"):
         check(source in files["guide.md"])
+    for page in ("entry.html", "index.html", "release.html", "evidence.html"):
+        check("v0.5.0" in files[page])
+    check("SHA256SUMS" in files["release.html"] and "31 December 2026 UTC" in files["release.html"])
     evidence = files["evidence.html"]
+    check('datetime="2026-12-31"' in evidence and "No reports yet" in evidence)
     match = re.search(r'<time datetime="([0-9-]+)">([^<]+)</time>', evidence)
     check(match and date.fromisoformat(match[1]).isoformat() + " UTC" == match[2])
     check('id="summary"' in evidence and 'pilot.md' in evidence and 'self-reports' in evidence)

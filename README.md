@@ -1,6 +1,6 @@
 # PoolCheck
 
-[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.4.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.4.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
+[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.5.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.5.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
 
 For full checks use Node 24, Python 3 and CHROME_PATH pointing to Chrome. Run `npm ci --ignore-scripts`, `node node_modules/playwright-core/cli.js install firefox webkit` (add `--with-deps` on Linux), then `npm run verify`. See [release and rollback instructions](RELEASING.md).
 
@@ -27,6 +27,12 @@ With Python 3 and the browser test environment below, run `python scripts/packag
 **Hide and clear** or Escape removes your records and hides the comparison. Resuming starts empty. Simply switching tabs preserves your work. Check the UTC preview for date changes before comparing. On touch devices without a native date picker, enter eight digits in YYYYMMDD order.
 
 The release gate runs a synthetic ten-receipt scenario from the extracted ZIP, covering midnight, duplicate amounts, removal, renumbering and reset. History checks use Chromium, Firefox and WebKit. Tab duplication is simulated with a second tab and restored controls.
+
+## Contest edition v0.5.0
+
+Try [one receipt](https://sidg2hp.github.io/PoolCheck/#sample), [two receipts](https://sidg2hp.github.io/PoolCheck/#duplicate) and [a syncing wallet](https://sidg2hp.github.io/PoolCheck/#unsynced). See the [guide](guide.md) and [release checks](https://sidg2hp.github.io/PoolCheck/release.html). The evidence cutoff is 31 December 2026 UTC. No qualifying pilot reports were available.
+
+Extract the download next to the ZIP and SHA256SUMS. The first checksum covers the ZIP and the remaining entries cover every extracted file. On systems with GNU coreutils run `sha256sum -c SHA256SUMS` in that directory.
 
 ## Try the pilot
 
