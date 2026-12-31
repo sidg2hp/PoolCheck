@@ -10,6 +10,7 @@ function run(cmd, args) {
   if (result.status !== 0) throw new Error('Check failed: ' + args.join(' '));
 }
 
+run(process.platform === 'win32' ? 'python' : 'python3', ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_ledger.py']);
 run(process.execPath, ['--test']);
 // In an isolated copy, verify that excluding the exact boundary breaks the gate.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'poolcheck-boundary-'));

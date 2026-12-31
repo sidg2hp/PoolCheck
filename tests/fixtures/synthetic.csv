@@ -1,0 +1,6 @@
+participant_code,date_utc,source_channel,consent_to_record,team_or_sample,own_records,completed,assisted,manual_seconds,tool_seconds,return_kind,outcome,helpful_next_step,consent_to_quote,approved_public_evidence_url,release_tag
+A,2026-12-20,synthetic,yes,no,yes,yes,no,90,60,first,ambiguous,yes,no,,v0.2.0
+A,2026-12-21,synthetic,yes,no,yes,yes,no,,,follow-up,possible,yes,no,,v0.2.0
+B,2026-12-20,synthetic,yes,no,yes,yes,yes,65,75,first,none,no,,,v0.2.0
+C,2026-12-20,synthetic,yes,yes,no,yes,no,50,35,first,possible,yes,no,,v0.2.0
+D,2026-12-21,synthetic,yes,no,yes,no,yes,80,,first,abandoned,unknown,no,,v0.2.0

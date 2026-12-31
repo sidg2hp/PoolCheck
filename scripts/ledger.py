@@ -1,0 +1,71 @@
+"""Offline pilot reporting. Never emit submitted fields or parser exceptions."""
+import argparse
+import csv
+from datetime import date
+import json
+import re
+import sys
+
+HEADER = "participant_code,date_utc,source_channel,consent_to_record,team_or_sample,own_records,completed,assisted,manual_seconds,tool_seconds,return_kind,outcome,helpful_next_step,consent_to_quote,approved_public_evidence_url,release_tag".split(",")
+CODE = r"[A-Z0-9][A-Z0-9_-]{0,31}"
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("Invalid ledger or review settings")
+
+
+def validate(row):
+    require(re.fullmatch(CODE, row["participant_code"]))
+    day = date.fromisoformat(row["date_utc"])
+    require(day.isoformat() == row["date_utc"] and day <= utc_today())
+    require(re.fullmatch(r"[a-z][a-z0-9_-]{0,31}", row["source_channel"]))
+    require(row["consent_to_record"] == "yes")
+    for key in ("team_or_sample", "own_records", "completed", "assisted"):
+        require(row[key] in ("yes", "no"))
+    for key in ("manual_seconds", "tool_seconds"):
+        require(not row[key] or re.fullmatch(r"[1-9][0-9]{0,4}", row[key]))
+    require(row["return_kind"] in ("first", "new", "follow-up"))
+    require(row["outcome"] in ("possible", "ambiguous", "none", "uncertain", "abandoned"))
+    require((row["completed"] == "no") == (row["outcome"] == "abandoned"))
+    require(row["helpful_next_step"] in ("yes", "no", "unknown"))
+    require(row["consent_to_quote"] in ("", "yes", "no"))
+    require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", row["release_tag"]))
+
+
+def utc_today():
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).date()
+
+
+def read_ledger(path):
+    with open(path, encoding="utf-8-sig", newline="") as source:
+        reader = csv.reader(source, strict=True)
+        require(next(reader, None) == HEADER)
+        rows = []
+        for cells in reader:
+            require(len(cells) == len(HEADER))
+            row = dict(zip(HEADER, cells))
+            validate(row)
+            rows.append(row)
+        return rows
+
+
+def report(rows):
+    return {"validated": len(rows)}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("ledger")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(report(read_ledger(args.ledger)), sort_keys=True))
+    except (ValueError, OSError, csv.Error):
+        print("Report rejected. Check file access, schema and consent locally.", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
