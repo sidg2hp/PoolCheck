@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; img-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>PoolCheck · Voluntary visit survey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="entry">
+<header><strong>PoolCheck</strong><a href="index.html">Sample walkthrough</a></header>
+<main>
+  <h1>What brought you here?</h1>
+  <p>This optional survey prepares a short reply on your device. Nothing is sent or saved automatically. You can leave without answering.</p>
+  <section>
+    <label for="visit">Reason for this visit</label>
+    <select id="visit" autocomplete="off">
+      <option value="">Skip this question</option>
+      <option>New payout</option>
+      <option>Follow-up on an earlier payout</option>
+      <option>First visit</option>
+    </select>
+    <p role="status" id="reply"></p>
+    <button id="discard">Clear answer</button>
+  </section>
+  <h2>Sharing with the pilot team</h2>
+  <p>If you joined the pilot, send the reply yourself in the private conversation where you received your invitation. Say whether you finished a sample or personal check and which step helped or confused you.</p>
+  <p>To link visits, reuse the same tester code in that private reply. If you lost it, ask your contact there. This page never creates or requests a code. Without an invitation you can skip sharing.</p>
+  <p>Keep codes out of public issues. Leave out amounts, addresses, screenshots, keys and recovery words.</p>
+  <a href="evidence.html">How visits are counted</a>
+  <script src="feedback.js"></script>
+</main>
+<footer>Independent project · <a href="entry.html">Enter records privately</a></footer>
+</body>
+</html>

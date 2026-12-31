@@ -1,6 +1,6 @@
 # PoolCheck
 
-[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.1.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.1.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
+[Open the public pilot](https://sidg2hp.github.io/PoolCheck/) · [Download v0.2.0](https://github.com/sidg2hp/PoolCheck/releases/tag/v0.2.0) · [Pilot evidence](https://sidg2hp.github.io/PoolCheck/evidence.html)
 
 For the full release checks run `npm ci --ignore-scripts` and `npm run verify` with Node 24, Python 3 and CHROME_PATH set to Chrome. See [release and rollback instructions](RELEASING.md).
 
@@ -21,6 +21,8 @@ The app holds records in page memory. Changing to an unsupported route, losing r
 Run `node --test` from this directory with Node 22 or newer. MIT licensed.
 
 With Python 3 and the browser test environment below, run `python scripts/package.py`. The build produces a static site, PoolCheck.zip and SHA256SUMS in dist. It tests a separate extraction offline and rejects unexpected output files. The archive contains only the runtime assets, field guide and MIT license. Extract the whole ZIP before opening index.html.
+
+**Check another payment** clears everything except your route. Print a blank worksheet or download a generic calendar event from the private entry page. Importing the event may sync it with your calendar provider. The [optional visit survey](feedback.html) prepares a reply for manual sharing with your pilot contact.
 
 ## Try the pilot
 
