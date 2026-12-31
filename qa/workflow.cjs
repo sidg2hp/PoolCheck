@@ -103,6 +103,19 @@ async function run(page) {
   assert.ok(await el('#errors').isHidden());
   assert.equal(await el('#receipt-amount').inputValue(), '8.5');
   assert.match(await compare(), /Possible match/);
+  await el('#receipt-clock').fill('14:00');
+  await el('#add').click();
+  await fill('receipt-3', '8.50', '11:59');
+  assert.match(await compare(), /Ambiguous/);
+  assert.deepEqual(await el('.candidate').evaluateAll(nodes => nodes.map(n => n.id)), ['receipt', 'receipt-3']);
+  assert.deepEqual(await el('.candidates li').allTextContents(), ['Receipt 1 · +120 min', 'Receipt 3 · -1 min']);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await el('.candidates button').last().click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'receipt-3-amount');
+  await el('#receipt-3-amount').fill('12');
+  assert.equal(await el('.candidate, .flag, .candidates').count(), 0);
+  assert.match(await compare('yes'), /only one possibility/);
+  assert.equal(await el('.candidate').count(), 1);
 }
 
 (async () => {

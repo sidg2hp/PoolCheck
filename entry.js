@@ -48,6 +48,10 @@ function summarizeErrors() {
 
 function clearResult() {
   comparison.replaceChildren();
+  for (const { node, title } of receipts.rows) {
+    node.classList.remove('candidate');
+    title.querySelector('.flag')?.remove();
+  }
 }
 
 function markEdited() {
@@ -72,6 +76,28 @@ function showResult(title, detail) {
   heading.textContent = title;
   description.textContent = detail;
   comparison.replaceChildren(heading, description);
+}
+
+function showCandidates(indexes, incoming, payment) {
+  const list = document.createElement('ul');
+  list.className = 'candidates';
+  for (const index of indexes) {
+    const { node, title } = receipts.rows[index];
+    node.classList.add('candidate');
+    const flag = document.createElement('span');
+    flag.className = 'flag';
+    flag.textContent = 'Candidate';
+    title.append(flag);
+    const delta = PoolCheck.comparePair(payment, incoming[index]).deltaMinutes;
+    const item = document.createElement('li');
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.textContent = 'Receipt ' + (index + 1);
+    jump.addEventListener('click', () => node.querySelector('input').focus());
+    item.append(jump, ' · ' + (delta > 0 ? '+' : '') + delta + ' min');
+    list.append(item);
+  }
+  comparison.append(list);
 }
 
 records.addEventListener('click', event => {
@@ -104,7 +130,11 @@ document.querySelector('#compare').addEventListener('click', () => {
       : 'The amounts differ. Check the net payout after fees and look for another completed receipt.';
     showResult('No match in the entered receipts', action + ' This result covers only the entries you checked.');
   } else if (result.kind === 'ambiguous') {
-    showResult('Ambiguous', 'Other entries have the same amount. Timing alone cannot identify the payment.');
+    const explanation = result.indexes.length > 1
+      ? 'Several receipts match the net amount. Timing alone cannot identify the payment.'
+      : 'You reported another entry with this amount. The listed receipt is only one possibility.';
+    showResult('Ambiguous', explanation + ' Compare the original records for duplicate entries and check the time zones.');
+    showCandidates(result.indexes, incoming, payment);
   } else if (result.kind === 'possible') {
     const { row, deltaMinutes, microXtm } = result.evidence;
     const digits = microXtm.toString().padStart(7, '0');

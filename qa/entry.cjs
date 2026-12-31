@@ -97,7 +97,9 @@ async function exercise(page, width) {
   await compare('', /More information/);
   await compare('unknown', /More information/);
   await compare('yes', /Ambiguous/);
-  assert.doesNotMatch(await result.innerText(), /Receipt 1/);
+  assert.match(await result.innerText(), /only one possibility/);
+  assert.doesNotMatch(await result.innerText(), /Possible match/);
+  assert.equal(await result.locator('.candidates button').innerText(), 'Receipt 1');
   await compare('no', /Possible match/);
   assert.match(await result.innerText(), /Receipt 1 .*23\.567891 XTM.*after.*\+5 min/);
   assert.match(await page.locator('#review').innerText(), /cannot verify the sender or prove/);
