@@ -23,11 +23,38 @@ const changed = document.querySelector('#changed');
 const errors = document.querySelector('#errors');
 const support = document.querySelector('#support');
 const message = document.querySelector('#message');
+const copy = document.querySelector('#copy');
+const copyStatus = document.querySelector('#copy-status');
+let previewVersion = 0;
 
 function previewSupport(kind) {
+  previewVersion++;
+  copy.disabled = false;
+  copyStatus.textContent = '';
   message.textContent = supportText(kind);
   support.hidden = !message.textContent;
 }
+
+copy.addEventListener('click', async () => {
+  if (support.hidden || !message.textContent || copy.disabled) return;
+  const version = previewVersion;
+  copy.disabled = true;
+  copyStatus.textContent = 'Copying…';
+  try {
+    await navigator.clipboard.writeText(message.textContent);
+    if (version === previewVersion) copyStatus.textContent = 'Question copied.';
+  } catch {
+    if (version !== previewVersion) return;
+    copyStatus.textContent = 'Automatic copy unavailable. Copy the selected question manually.';
+    const range = document.createRange();
+    range.selectNodeContents(message);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  } finally {
+    if (version === previewVersion) copy.disabled = false;
+  }
+});
 
 function summarizeErrors() {
   const invalid = records.querySelectorAll('input[aria-invalid="true"]');

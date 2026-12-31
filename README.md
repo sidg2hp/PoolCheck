@@ -2,13 +2,15 @@
 
 Independent, offline tool for preparing a LuckyPool RandomX payout and a Tari Universe desktop receipt. Open **index.html** in an extracted copy of this repository. No server, account, internet connection or wallet required.
 
-The walkthrough uses fictional records. Choose **Enter records privately** to compare one paid mainnet XTM payment and one completed incoming L1 receipt. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). Check both histories for other entries of the same amount before selecting **Compare records**.
+The walkthrough uses fictional records. Choose **Enter records privately** to compare one paid mainnet XTM payment with one to ten completed incoming L1 receipts. Enter the exact amount with a decimal point, YYYY-MM-DD, 24-hour HH:mm and the offset at the time of each record (for example Z or +05:30). Check both histories for other entries of the same amount before selecting **Compare records**.
 
 A possible match requires exact net equality within 24 hours on either side of the payout, including the endpoints. Repeated amounts can make the result ambiguous. The window cannot establish a payout deadline, sender or finality.
 
 Try a synthetic payout of 12.345678 XTM at 12:00 Z on 2027-01-05 and a receipt of the same amount at 17:35 +05:30 that day. Choose **No other entries** and compare. Receipt 1 should show +5 min. Changing the receipt to 17:25 gives −5 min. A negative difference means the displayed receipt time precedes the pool time. Check the offsets before interpreting it.
 
-The browser trial accepts one receipt. The underlying `PoolCheck.compare` accepts one to ten normalized receipts, keeps zero-based candidate indexes in input order and reports the number of exact amounts outside the window. Only a single unambiguous candidate gets a human-readable row number. Invalid rows suppress the whole result.
+Use **Add receipt** to include another entry. Removing a row preserves the other records and renumbers the display. Invalid fields appear in a linked summary. Edits clear the previous result until you compare again. Ambiguous candidates appear in entry order with time differences and buttons to revisit each row.
+
+**Ask support** previews a fixed question based on the outcome. **Copy question** writes only that text after you click. If the browser blocks copying, copy the selected text manually. No message is sent. The app never reads the clipboard. A copied question can remain on the device after resetting.
 
 The app holds records in page memory. Changing to an unsupported route, losing readiness, clearing, leaving or reloading discards them. No submission, account, analytics or wallet details are needed. Use synthetic values until the live field checks in the [field guide](guide.md) are complete.
 
@@ -21,3 +23,5 @@ Follow the [trial protocol](pilot.md) with the sample records. Switch to two rec
 For the optional offline browser check, install `playwright-core` as a development tool, set `CHROME_PATH` to a local Chromium executable and run `node qa/walkthrough.cjs`. It checks keyboard interaction, both sample outcomes, all three guidance branches and horizontal overflow at 320 and 1100 pixels.
 
 Run `node qa/entry.cjs` in the same environment to exercise the readiness checks, record validation, clearing, history navigation and storage with synthetic records.
+
+Run `node qa/workflow.cjs` to check receipt management, ambiguity, error links, demo isolation and support previews. Clipboard writes use a test double for success, denial, late completion and missing browser support.

@@ -151,6 +151,32 @@ async function run(page) {
   assert.equal(await message.textContent(), '');
   await compare();
   assert.match(await message.innerText(), /after fees/);
+  const copy = el('#copy');
+  const feedback = el('#copy-status');
+  assert.deepEqual(await page.evaluate(() => window.writes), []);
+  await copy.click();
+  assert.equal(await feedback.innerText(), 'Question copied.');
+  assert.deepEqual(await page.evaluate(() => window.writes), [await message.textContent()]);
+  await page.evaluate(() => { window.mode = 'denied'; });
+  await copy.press('Enter');
+  assert.match(await feedback.innerText(), /manually/);
+  assert.equal(await page.evaluate(() => getSelection().toString()), await message.textContent());
+  await page.evaluate(() => { window.mode = 'slow'; });
+  await copy.click();
+  assert.ok(await copy.isDisabled());
+  await el('#repeat').selectOption('unknown');
+  await page.evaluate(() => window.finishWrite());
+  assert.equal(await feedback.textContent(), '');
+  assert.ok(await el('#support').isHidden());
+  await compare();
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
+  await copy.click();
+  assert.match(await feedback.innerText(), /unavailable/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, '']);
+  await el('#reset').click();
+  assert.equal(await message.textContent(), '');
+  assert.equal(await feedback.textContent(), '');
 }
 
 (async () => {
@@ -159,6 +185,21 @@ async function run(page) {
     await Promise.all([320, 1100].map(async width => {
       const page = await browser.newPage({ viewport: { width, height: 920 }, offline: true });
       page.setDefaultTimeout(5000);
+      // Simulate permissions without touching the tester's system clipboard.
+      await page.addInitScript(() => {
+        window.writes = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            readText() { console.error('Unexpected clipboard read'); },
+            async writeText(text) {
+              if (window.mode === 'denied') throw new Error('Denied');
+              if (window.mode === 'slow') await new Promise(resolve => { window.finishWrite = resolve; });
+              window.writes.push(text);
+            }
+          }
+        });
+      });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => errors.push(message.type()));
