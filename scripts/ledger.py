@@ -5,6 +5,7 @@ from datetime import date
 import json
 import re
 import sys
+from statistics import median
 
 HEADER = "participant_code,date_utc,source_channel,consent_to_record,team_or_sample,own_records,completed,assisted,manual_seconds,tool_seconds,return_kind,outcome,helpful_next_step,consent_to_quote,approved_public_evidence_url,release_tag".split(",")
 CODE = r"[A-Z0-9][A-Z0-9_-]{0,31}"
@@ -87,7 +88,22 @@ def report(rows, merges=None):
                 followups.add(person)
             elif r["return_kind"] == "new":
                 new_payouts.add(person)
+    helpful = unhelpful = assisted = 0
+    pairs = []
+    for checks in people.values():
+        helpful += any(r["helpful_next_step"] == "yes" for r in checks)
+        unhelpful += any(r["helpful_next_step"] == "no" for r in checks)
+        assisted += any(r["assisted"] == "yes" for r in checks)
+        # One paired observation per person. File order breaks same-day ties.
+        for r in sorted(checks, key=lambda item: item["date_utc"]):
+            if r["manual_seconds"] and r["tool_seconds"]:
+                pairs.append((int(r["manual_seconds"]), int(r["tool_seconds"])))
+                break
     return {"testers": len(people), "anonymous_feedback": anonymous,
+            "helpful": helpful, "unhelpful": unhelpful, "assisted": assisted,
+            "paired_testers": len(pairs),
+            "manual_median_seconds": median(p[0] for p in pairs) if pairs else None,
+            "tool_median_seconds": median(p[1] for p in pairs) if pairs else None,
             "returning": len(followups | new_payouts), "follow_up": len(followups),
             "new_payout": len(new_payouts),
             "completed_checks": len(completed), "excluded": len(rows) - len(eligible),

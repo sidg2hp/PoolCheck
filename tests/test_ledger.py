@@ -40,6 +40,16 @@ class LedgerTest(unittest.TestCase):
         result = pilot.report([third, fourth, later, first], merges=[["Z", "A"]])
         self.assertEqual([result[k] for k in ("returning", "new_payout", "follow_up")], [1, 1, 1])
 
+    def test_outcomes_and_first_paired_times(self):
+        later = dict(self.rows[1], manual_seconds="500", tool_seconds="300", helpful_next_step="no")
+        partial = dict(self.rows[0], participant_code="E", manual_seconds="", helpful_next_step="unknown")
+        report = pilot.report([later, partial] + self.rows)
+        self.assertEqual([report[k] for k in ("helpful", "unhelpful", "assisted")], [1, 2, 1])
+        self.assertEqual(report["paired_testers"], 2)
+        self.assertEqual(report["manual_median_seconds"], 77.5)
+        self.assertEqual(report["tool_median_seconds"], 67.5)
+        self.assertIsNone(pilot.report([partial])["manual_median_seconds"])
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),
