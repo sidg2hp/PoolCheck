@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; img-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>PoolCheck · Calendar reminder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="entry">
+<header><strong>PoolCheck</strong><a href="index.html">Sample walkthrough</a></header>
+<main>
+  <h1>Plan your next check</h1>
+  <p>Create an all-day event locally. The file contains the title, date and standard calendar metadata. No wallet or payment details are included.</p>
+  <section>
+    <label for="day">Choose a future date</label>
+    <input type="date" id="day" autocomplete="off" max="9999-12-30">
+    <p id="preview" role="status"></p>
+    <p>Importing may sync the event to your calendar provider or share it with others on a shared calendar. Choose a private calendar and set any alert yourself.</p>
+    <button id="save" disabled>Download .ics</button>
+    <button id="cancel">Cancel</button>
+    <p id="notice" role="status"></p>
+  </section>
+  <p>If the file doesn’t download, create an all-day event manually using the preview above.</p>
+  <script src="calendar.js"></script>
+  <script src="reminder.js"></script>
+</main>
+<footer>Independent project · <a href="entry.html">Enter records privately</a></footer>
+</body>
+</html>
