@@ -116,6 +116,20 @@ button { max-width: 100%; white-space: normal; overflow-wrap: anywhere }
   .entry .candidates button { width: auto; margin-right: .25rem }
   header a { text-align: left }
 }
+#comparison[data-outcome] { outline: 2px solid currentColor; outline-offset: 2px }
+#comparison[data-outcome="ambiguous"] { outline: 4px double currentColor }
+#comparison[data-outcome="none"] { outline-style: dashed }
+#comparison[data-outcome="incomplete"] { outline-style: dotted }
+@media (forced-colors: active) {
+  .receipt-row.candidate { border: 2px solid CanvasText; padding: .5rem }
+  .flag { color: CanvasText; font-weight: bold }
+  button { border: 1px solid ButtonText }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px }
+  .entry input[aria-invalid="true"] { border: 2px dashed CanvasText }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
 @media(max-width: 680px) {
   .pair { grid-template-columns: 1fr }
   article + article { border: 0; border-top: 2px dashed var(--line) }

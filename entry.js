@@ -81,6 +81,7 @@ function summarizeErrors() {
 }
 
 function clearResult() {
+  delete comparison.dataset.outcome;
   previewSupport();
   comparison.replaceChildren();
   for (const { node, title } of receipts.rows) {
@@ -161,6 +162,7 @@ document.querySelector('#compare').addEventListener('click', event => {
     receipts: incoming
   });
   previewSupport(result.kind);
+  comparison.dataset.outcome = result.kind;
   if (result.kind === 'incomplete') {
     showResult('More information needed', 'Check both histories for other entries with the same amount.');
   } else if (result.kind === 'none') {

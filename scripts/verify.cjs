@@ -32,6 +32,7 @@ try {
 for (const suite of ['walkthrough', 'entry', 'workflow', 'isolation', 'privacy', 'keyboard', 'reflow', 'worksheet', 'return', 'reminder', 'feedback']) {
   run(process.execPath, ['qa/' + suite + '.cjs']);
 }
+run(process.execPath, ['qa/contrast.cjs']);
 run(process.execPath, ['qa/rapid.cjs']);
 run(process.execPath, ['qa/rollover.cjs']);
 run(process.execPath, ['qa/mobile.cjs']);
