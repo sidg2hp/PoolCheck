@@ -50,6 +50,25 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(report["tool_median_seconds"], 67.5)
         self.assertIsNone(pilot.report([partial])["manual_median_seconds"])
 
+    def test_withdrawal_rebuilds_every_measure_across_aliases(self):
+        rows = self.rows + [dict(self.rows[0], participant_code="X")]
+        result = pilot.report(rows, merges=[["X", "A"]], withdrawn=["X"])
+        self.assertEqual(result, pilot.report(self.rows[2:]))
+
+    def test_reference_requires_current_specific_permission(self):
+        row = dict(self.rows[0], approved_public_evidence_url="https://example.org/review")
+        for consent in ("", "no", "yes"):
+            row["consent_to_quote"] = consent
+            self.assertEqual(pilot.report([row])["references_for_review"], int(consent == "yes"))
+        self.assertEqual(pilot.report([dict(row, participant_code="ANON")])["references_for_review"], 0)
+        alias = dict(row, participant_code="X")
+        denied = pilot.report([alias, row], merges=[["X", "A"]], revoked=["X"])
+        self.assertEqual(denied["references_for_review"], 0)
+        self.assertEqual(denied["testers"], 1)
+        self.assertEqual(pilot.report([row, dict(alias, consent_to_quote="no")])["references_for_review"], 0)
+        with self.assertRaises(ValueError):
+            pilot.validate(dict(row, approved_public_evidence_url="javascript:bad"))
+
     def test_required_fields(self):
         self.assertEqual(len(self.rows), 5)
         for key, invalid in (("participant_code", ""), ("date_utc", "2026-02-29"),
