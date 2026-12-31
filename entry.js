@@ -248,6 +248,10 @@ function clearSession() {
   updateRoute();
 }
 
+document.querySelector('#another').addEventListener('click', () => {
+  updateRoute();
+  checks[0].field.focus();
+});
 document.querySelector('#reset').addEventListener('click', () => {
   clearSession();
   route.focus();
