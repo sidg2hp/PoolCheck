@@ -16,6 +16,8 @@ The app holds records in page memory. Changing to an unsupported route, losing r
 
 Run `node --test` from this directory with Node 22 or newer. MIT licensed.
 
+With Python 3 and the browser test environment below, run `python scripts/package.py`. The build produces a static site, PoolCheck.zip and SHA256SUMS in dist. It tests a separate extraction offline and rejects unexpected output files. The archive contains only the runtime assets, field guide and MIT license. Extract the whole ZIP before opening index.html.
+
 ## Try the pilot
 
 Follow the [trial protocol](pilot.md) with the sample records. Switch to two receipts, then use the checklist to distinguish earned rewards from dispatched payments. Keep real records out of this sample build.
